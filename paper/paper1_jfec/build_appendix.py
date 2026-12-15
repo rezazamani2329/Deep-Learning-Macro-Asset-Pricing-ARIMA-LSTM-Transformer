@@ -14,8 +14,13 @@ import re
 a = re.sub(r"\\input\{tables/(app_(?!sample)\w+)\}", r"\\input{../paper1/tables/\1}", a)
 a = re.sub(r"\{figures/", "{../paper1/figures/", a)
 a = a.replace("../paper1/figures/app_scree.png", "figures/app_scree.png").replace("and 2,061 stocks per month", "and 2,062 stocks per month")
+b = "\\subsection{Bootstrap sensitivity}\n"; assert b in a
+a = a.replace(b, b + "Table~\\ref{tab:app_bootstrap} reports intervals for blocks of 6, 12 and 24 months, and Figure~\\ref{fig:app_bootstrap} plots the bootstrap distributions of the differences. The conclusions do not depend on the block length.\n")
+b = "\\subsection{Exposure to the Fama--French factors}\n"; assert b in a
+a = a.replace(b, b + "Table~\\ref{tab:app_ff5} regresses each SDF factor on the Fama--French five factors. All alphas are significant, and profitability (RMW) is the only factor on which the three SDFs load significantly.\n")
 extra = r"""
 \subsection{Cumulative returns}
+Figure~\ref{fig:cumret} plots the cumulative returns of the SDF factors over the test period.
 \begin{figure}[!htbp]\centering
 \includegraphics[width=0.95\linewidth]{../paper1/figures/cumulative_returns.png}
 \caption{Cumulative log returns of the SDF factors, 1992--2016. Each factor is scaled to 15\% annual volatility.}\label{fig:cumret}

@@ -77,6 +77,7 @@ Table~\ref{tab:app_seeds} and Figure~\ref{fig:app_seeds} report the Sharpe ratio
 \end{figure}
 
 \subsection{Bootstrap sensitivity}
+Table~\ref{tab:app_bootstrap} reports intervals for blocks of 6, 12 and 24 months, and Figure~\ref{fig:app_bootstrap} plots the bootstrap distributions of the differences. The conclusions do not depend on the block length.
 \input{../paper1/tables/app_bootstrap}
 \begin{figure}[!htbp]\centering
 \includegraphics[width=0.75\linewidth]{../paper1/figures/app_bootstrap.png}
@@ -88,10 +89,12 @@ Table~\ref{tab:app_pricing} reports pricing statistics with bootstrap intervals 
 \input{../paper1/tables/app_pricing}
 
 \subsection{Exposure to the Fama--French factors}
+Table~\ref{tab:app_ff5} regresses each SDF factor on the Fama--French five factors. All alphas are significant, and profitability (RMW) is the only factor on which the three SDFs load significantly.
 \input{../paper1/tables/app_ff5}
 
 
 \subsection{Cumulative returns}
+Figure~\ref{fig:cumret} plots the cumulative returns of the SDF factors over the test period.
 \begin{figure}[!htbp]\centering
 \includegraphics[width=0.95\linewidth]{../paper1/figures/cumulative_returns.png}
 \caption{Cumulative log returns of the SDF factors, 1992--2016. Each factor is scaled to 15\% annual volatility.}\label{fig:cumret}
