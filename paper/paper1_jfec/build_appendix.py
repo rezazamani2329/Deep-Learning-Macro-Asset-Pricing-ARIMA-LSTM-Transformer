@@ -35,7 +35,7 @@ extra = r"""
 \renewcommand{\thetable}{A.\arabic{table}}\renewcommand{\thefigure}{A.\arabic{figure}}
 """ + a + extra + r"""
 \clearpage
-\bibliographystyle{plainnat}
+\bibliographystyle{chicago}
 \bibliography{../paper1/references}
 \end{document}
 """)
