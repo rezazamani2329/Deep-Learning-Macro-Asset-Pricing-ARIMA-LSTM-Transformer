@@ -64,6 +64,8 @@ The third strand concerns robustness and inference. Anomaly returns fall after p
 Section~\ref{sec:model} presents the model and Section~\ref{sec:method} the encoders, estimation and inference. Section~\ref{sec:data} describes the data. Section~\ref{sec:results} compares the encoders over 1992--2016, Section~\ref{sec:uncertainty} studies the uncertainty of the comparison, and Section~\ref{sec:post} applies the models to 2017--2025. Section~\ref{sec:conclusion} concludes. An Online Appendix contains the data construction, estimation details and additional results.
 
 \section{Model}\label{sec:model}
+This section presents the asset pricing model that all our specifications share. We start from the no-arbitrage condition that defines the SDF, then describe the adversarial method that CPZ use to estimate it, and finally identify the one component that we change, the encoder of the macroeconomic history. Everything else described here is held fixed throughout the paper.
+
 
 Following CPZ, we estimate the SDF from the no-arbitrage condition $E_t[M_{t+1}R^e_{t+1,i}]=0$ for every excess return $R^e_{t+1,i}$. The SDF is a portfolio of excess returns,
 \begin{equation}
@@ -78,6 +80,8 @@ for any function $g$ of information at time $t$. CPZ let an adversarial network 
 The macroeconomic history enters only through $h_t$, with four dimensions, and $\tilde h_t$, with 32. The encoder that produces these two states is the only part of the model that we change.
 
 \section{Encoders, estimation and inference}\label{sec:method}
+This section explains how we build and compare the three versions of the model. We first describe the three encoders of the macroeconomic state and the two specifications of the ARIMA encoder. We then set out the training schedule and the ensembles, which are the same for all encoders, the measures of performance and pricing, and the bootstrap that we use to judge whether differences between encoders are larger than sampling noise.
+
 
 \subsection{Three encoders of the macroeconomic state}
 \paragraph{LSTM.} In the original specification each state is the hidden state of an LSTM that reads the 178 series month by month and is trained jointly with the SDF.
@@ -107,6 +111,8 @@ We also regress five equal-weighted decile spreads (short-term reversal, momentu
 All intervals come from a paired circular block bootstrap \citep{politis1994stationary,ledoit2008robust} with 12-month blocks and 10,000 draws (2,000 for pricing statistics). The same resampled months are applied to every model, so the intervals for differences use the strong correlation between the factors. We report basic pointwise intervals and, for Sharpe-ratio differences, simultaneous intervals based on the maximum absolute studentized statistic across all pairs; blocks of 6 and 24 months serve as a check. The networks are held fixed in the bootstrap. Its intervals therefore describe the sampling of test months, not the estimation of the networks, whose variation we report separately.
 
 \section{Data}\label{sec:data}
+This section describes the two data sets that we use. The first is the original data of CPZ for 1967--2016, on which all models are trained and compared. The second is our own extension to 2017--2025, which we use only to test the trained models. We explain how the second is built and how closely it reproduces the first in the years where both exist.
+
 
 For 1967--2016 we use the data released by CPZ: monthly excess returns of U.S. stocks with 46 firm characteristics, each rank-normalized every month to $[-0.5,0.5]$, and 178 macroeconomic predictors. The sample is split into a training period (1967--1986, 240 months), a validation period (1987--1991, 60 months) and a test period (1992--2016, 300 months). Only stocks with all characteristics enter a month, which gives between 430 and 2,826 stocks. The macroeconomic series are standardized with training-period moments. They are revised data, not real-time vintages.
 
@@ -115,6 +121,8 @@ For 2017--2025 we rebuild the same variables from CRSP, Compustat, FRED-MD \cite
 Regimes use the NBER recession indicator \citep{fredusrec} and a lagged 12-month market-volatility indicator whose threshold is the training-period median.
 
 \section{Comparing the encoders, 1992--2016}\label{sec:results}
+This section reports the main comparison over the original test period. We proceed in five steps. We first check that our implementation reproduces CPZ, so that any later difference can be attributed to the encoder. We then compare the encoders on Sharpe ratios, and next on the pricing of individual stocks and characteristic spreads. After that we interpret the states of the linear encoder, and finally we ask whether the encoders differ over time, over the business cycle and across volatility regimes.
+
 
 \subsection{Reproducing CPZ}\label{sec:replication}
 Table~\ref{tab:sharpe} compares our Sharpe ratios with the published ones. The Fama--French benchmarks match within 0.01, which confirms that returns and timing are aligned. The least-squares SDF is close to the original out of sample (0.41 against 0.42), and the elastic net somewhat lower (0.41 against 0.50). Our GAN with the LSTM encoder reaches a test Sharpe ratio of 0.76 against the published 0.75, and its factor has a correlation of 0.83 with the authors' released factor. It also matches the released factor on pricing (Table~\ref{tab:encoders}, Panel~B). The return-forecasting network beats its published value because its portfolio is 40--50\% net long and carries market and small-stock exposure, so its Sharpe ratio is not comparable with those of the roughly market-neutral SDFs.
@@ -142,6 +150,8 @@ Table~\ref{tab:regimes} and Figure~\ref{fig:regimes} split the test period by ti
 In expansions and in calm markets no difference between encoders is significant. In the 26 recession months the ARIMA-based SDF earns 0.91, against 0.59 for the LSTM and 0.34 for the Transformer, and in volatile months 0.75 against 0.69 and 0.49. The advantage over the Transformer is significant in both regimes, the advantage over the LSTM in neither. These comparisons rest on few months, are not adjusted for the number of regimes examined, and, as the next section shows, depend on the ARIMA specification. We regard them as suggestive.
 
 \section{How certain is the comparison?}\label{sec:uncertainty}
+The differences reported in the previous section are small, so this section asks how much weight they can bear. We examine four sources of uncertainty in turn: the sample of test months, the random seed of each network, the estimation of the loadings used to measure pricing, and the specification of the ARIMA encoder. We end by separating the conclusions that survive all four from those that do not.
+
 
 \paragraph{Sampling.} With 300 test months, the 95\% interval of a single Sharpe ratio is about 0.4 wide. Pairing the models narrows the intervals for differences, but only one of the three pairwise differences between encoders is significant pointwise, and none is after adjusting for all pairs.
 
@@ -155,7 +165,9 @@ Taken together, the evidence supports the claim that a linear encoder is suffici
 
 \section{New data, 2017--2025}\label{sec:post}
 
-The data of CPZ end in 2016. We apply the 27 trained networks to 2017--2025 without changing any parameter: the network weights, the principal-component loadings, the ARIMA parameters and the standardization all remain those estimated with data up to 1991. This is a demanding test, because the new period begins 25 years after the estimation sample ends. It is an out-of-sample test for all models, although its first years precede the first circulation of the original paper.
+The comparison so far uses the period studied by CPZ, which ends in 2016. This section asks whether the results hold on later data. We first describe the test, then report Sharpe ratios for the new period, locate the losses in the COVID-19 years, compare alphas and pricing before and after 2016, and close with an interpretation.
+
+We apply the 27 trained networks to 2017--2025 without changing any parameter: the network weights, the principal-component loadings, the ARIMA parameters and the standardization all remain those estimated with data up to 1991. This is a demanding test, because the new period begins 25 years after the estimation sample ends. It is an out-of-sample test for all models, although its first years precede the first circulation of the original paper.
 
 \paragraph{Sharpe ratios.} Performance falls sharply for all encoders (Table~\ref{tab:post}). The monthly Sharpe ratio drops from 0.78 to 0.12 for ARIMA, from 0.76 to 0.14 for the LSTM and from 0.64 to 0.20 for the Transformer, against 0.23 for the market. All three intervals for 2017--2025 include zero. The rebuilt data do not explain the fall: evaluated on our rebuilt stock panel, the same networks reach 0.82, 0.79 and 0.71 over 1992--2016, at least as high as on the released data. The Transformer now has the highest Sharpe ratio and ARIMA the lowest, but all pairwise intervals include zero.
 
@@ -167,7 +179,7 @@ The data of CPZ end in 2016. We apply the 27 trained networks to 2017--2025 with
 
 \section{Conclusion}\label{sec:conclusion}
 
-We ask how a deep-learning SDF should read the economy. Inside the no-arbitrage model of CPZ, we replace the LSTM that summarizes 178 macroeconomic series with a linear dynamic factor model and with a causal Transformer, and change nothing else. The linear encoder matches the LSTM's Sharpe ratio and explains more of the variation of individual stock returns, under both specifications that we estimated. Attention does not improve on recurrence. Its advantage in other fields may need far more data than a macroeconomic history of 240 months provides.
+This section summarizes the findings, draws their implications and states their limits. We ask how a deep-learning SDF should read the economy. Inside the no-arbitrage model of CPZ, we replace the LSTM that summarizes 178 macroeconomic series with a linear dynamic factor model and with a causal Transformer, and change nothing else. The linear encoder matches the LSTM's Sharpe ratio and explains more of the variation of individual stock returns, under both specifications that we estimated. Attention does not improve on recurrence. Its advantage in other fields may need far more data than a macroeconomic history of 240 months provides.
 
 Three implications follow. For the design of deep SDFs, flexibility is better spent on the cross-section of firm characteristics, where data are plentiful, than on the macroeconomic time series, where a transparent linear state is sufficient. For the evaluation of deep SDFs, differences between architectures should be judged against sampling, seed, loading and specification uncertainty; a defensible change in the ARIMA orders moves the Sharpe ratio by more than the gap between a linear and a recurrent encoder. For their use, performance estimated on one sample should not be extrapolated: on new data for 2017--2025 the SDFs still explain the common variation of returns, but most of their Sharpe ratio is gone.
 
