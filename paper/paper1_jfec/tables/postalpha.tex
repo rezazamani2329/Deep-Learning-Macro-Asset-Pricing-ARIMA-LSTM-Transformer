@@ -1,0 +1,18 @@
+\begin{table}[p]\centering\singlespacing\small\setlength{\tabcolsep}{4pt}
+\caption{Alphas and pricing before and after 2016}\label{tab:postalpha}
+\begin{tabular}{lccc}\toprule
+ & ARIMA & LSTM & Transformer\\\midrule
+\multicolumn{4}{l}{\emph{Panel A: Alpha on the Fama--French five factors and momentum, \% per month ($t$)}}\\
+1992--2016 & 0.75 (9.3) & 0.75 (9.8) & 0.58 (9.1)\\
+2017--2025 & 0.14 (1.2) & 0.10 (0.8) & 0.13 (0.9)\\
+\quad 2017--2019 & 0.23 (3.8) & 0.39 (6.2) & 0.44 (5.2)\\
+\quad 2020--2021 (COVID-19) & $-$0.44 ($-$1.6) & $-$0.48 ($-$2.8) & $-$0.55 ($-$2.4)\\
+\quad 2022--2025 & 0.27 (1.2) & 0.23 (1.2) & 0.19 (1.0)\\
+\midrule\multicolumn{4}{l}{\emph{Panel B: Pricing of individual stocks}}\\
+EV, 1992--2016 & 0.079 & 0.059 & 0.060\\
+EV, 2017--2025 & 0.081 & 0.062 & 0.063\\
+Weighted XS-$R^2$, 1992--2016 & 0.222 & 0.187 & 0.204\\
+Weighted XS-$R^2$, 2017--2025 & 0.037 & 0.021 & 0.025\\
+\bottomrule\end{tabular}
+\par\smallskip\parbox{0.95\linewidth}{\footnotesize \textit{Notes:} Alphas are intercepts of regressions of the SDF factor return, at unit gross exposure, on the Fama--French five factors and momentum, with Newey--West $t$-statistics (six lags). EV and cross-sectional $R^2$ use one ensemble of five loading networks trained on 1967--1986 and early-stopped on 1987--1991, applied unchanged to both periods; the 1992--2016 values therefore differ from Table~\ref{tab:encoders}, which averages two such ensembles.}
+\end{table}

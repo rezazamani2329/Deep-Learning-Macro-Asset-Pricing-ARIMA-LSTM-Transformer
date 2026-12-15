@@ -1,0 +1,213 @@
+% Paper 1, version for submission to the Journal of Financial Econometrics.
+% Order follows the journal's instructions: title page, abstract, text, references, tables, figures.
+% Tables come from scripts/paper1_jfec_tables.py; no table number is typed by hand.
+\documentclass[12pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array,graphicx,setspace,caption,subcaption,placeins}
+\usepackage[round,authoryear]{natbib}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small,labelfont=bf}
+\graphicspath{{figures/}{../paper1/figures/}}
+\newcommand{\alttext}[1]{\par\smallskip\parbox{0.95\linewidth}{\footnotesize\textit{Alt text:} #1}}
+\setlength{\bibsep}{4pt}
+\doublespacing
+\emergencystretch=2em
+
+\begin{document}
+
+\begin{titlepage}\singlespacing\centering
+\vspace*{2.2cm}
+{\Large\bfseries How Should Deep Learning Read the Economy?\\[6pt] ARIMA, LSTM, and Transformers in Asset Pricing\par}
+\vspace{1.2cm}
+{\large Reza Zamani\par}
+\vspace{4pt}
+{Master of Financial Engineering, Haas School of Business\\ University of California, Berkeley\par}
+\vspace{1cm}
+{December 2026\par}
+\vspace{1.4cm}
+\parbox{0.88\linewidth}{\small
+\textbf{Correspondence:} Reza Zamani, [postal address, telephone and e-mail to be added before submission].
+
+\medskip\textbf{Keywords:} stochastic discount factor, deep learning, dynamic factor model, LSTM, Transformer, block bootstrap.
+
+\medskip\textbf{JEL codes:} C45, C53, C58, G12.
+
+\medskip\raggedright\textbf{Data and code:} Code, trained models and result files are available at \url{https://github.com/rezazamani2329/Deep-Learning-Macro-Asset-Pricing-ARIMA-LSTM-Transformer}. The 1967--2016 data are those released by Chen, Pelger and Zhu. The 2017--2025 extension uses CRSP and Compustat data that cannot be redistributed; the code that rebuilds it is provided.}
+\end{titlepage}
+
+\setcounter{page}{2}
+\begin{abstract}\doublespacing\noindent
+Deep-learning stochastic discount factors (SDFs) read the state of the economy through a recurrent network. We ask whether that complexity is needed. Inside the adversarial no-arbitrage model of Chen, Pelger and Zhu (2024), we hold everything fixed except the encoder of 178 macroeconomic series and compare an LSTM, a causal Transformer, and a linear dynamic factor model with ARIMA forecasts and no trained parameters. Over 1992--2016 the linear encoder matches the LSTM's Sharpe ratio (0.78 against 0.76 monthly, difference insignificant) and explains more of the variation of individual stock returns. The Transformer is weakest. Differences between encoders are small relative to sampling, seed and specification uncertainty. Applied without re-estimation to new data for 2017--2025, all three SDFs keep explaining return variation, but their Sharpe ratios fall to 0.12--0.20. In this setting, a simple linear summary of the economy is sufficient.
+\end{abstract}
+\clearpage
+
+\section{Introduction}\label{sec:intro}
+
+\citet*{chen2024deep}, hereafter CPZ, in a paper first circulated in 2019 \citep{chen2019deep}, estimate a stochastic discount factor (SDF) for U.S. equities with three deep-learning components: a feedforward network that maps firm characteristics into portfolio weights, an LSTM that compresses 178 macroeconomic series into a few state variables, and an adversarial network that searches for the conditioning instruments under which the SDF misprices assets the most. Their SDF reaches a monthly out-of-sample Sharpe ratio of 0.75 over 1992--2016, well above linear and forecasting-based benchmarks.
+
+The macroeconomic state is central to this design. CPZ show that removing it lowers performance and that feeding the 178 raw series directly into the networks leads to severe overfitting. They motivate the LSTM as a nonlinear generalization of a latent factor model combined with a linear state-space model, but they do not test that linear special case. Attention-based Transformers have meanwhile replaced recurrent networks in most sequence tasks. This raises a simple question: inside a no-arbitrage SDF, how should a deep model read the economy?
+
+We answer it with a controlled experiment. We keep the objective, the adversary, the state dimensions, the training schedule, the checkpoint rule and the nine-seed ensemble fixed, and change only the encoder that turns the macroeconomic series into states. We compare a dynamic factor model in the tradition of \citet{stock2002forecasting}, whose states are ARIMA one-step-ahead forecasts of principal components estimated on the training sample and then held fixed; the original LSTM; and a causal Transformer.
+
+We report four findings. First, the linear encoder is as good as the recurrent one. Our implementation with the LSTM reproduces CPZ, with a Sharpe ratio of 0.76. The ARIMA encoder reaches 0.78, and the difference of 0.02 has a 95\% block-bootstrap interval of $[-0.12, 0.14]$. Second, among the three encoders the ARIMA-based SDF explains the most variation of individual stock returns, 8.5\% against 6.9\% for the LSTM and 6.2\% for the Transformer. It ranks first under two independent estimates of the loading network and under both ARIMA specifications that we estimated. Third, the Transformer is the weakest encoder. Its Sharpe ratio of 0.64 is below the LSTM's in pointwise intervals, although not once we adjust for all pairwise comparisons. Fourth, the SDFs do not keep their performance on new data. We rebuild the CPZ data from the original sources, extend them to 2025 and apply the trained networks unchanged. All three keep explaining the variation of individual returns, but their Sharpe ratios over 2017--2025 fall to 0.12--0.20, with large losses in 2020--2021, and the encoders can no longer be ranked.
+
+The paper also documents how fragile such comparisons are. We quantify four sources of uncertainty: the sampling of months, the random seed of each network, the estimation of the loadings used to measure pricing, and the specification of the encoder. Each is as large as the differences between encoders. Our conclusion is therefore about sufficiency rather than superiority: we find no evidence that a deep encoder of the macroeconomic history improves on a linear one, and the linear one has no trained parameters and states with a clear economic meaning.
+
+A natural reading is that the two sides of the model face very different amounts of data. The characteristic network learns from 336,000 stock-months in the training period, whereas the macroeconomic state is a single time series with 240 training months. Flexibility can pay off on the first and has little to discipline it on the second.
+
+\paragraph{Related literature.} Our paper connects three strands of work. The first uses machine learning to estimate expected returns and SDFs. \citet{gu2020empirical} compare machine-learning methods for return prediction and find that shallow networks perform best; \citet{gu2021autoencoder}, \citet{kelly2019characteristics} and \citet{lettau2020factors} estimate conditional and latent factor models; \citet{kozak2020shrinking} shrink a characteristic-based SDF toward an economic prior. \citet{cong2021deep} compare sequence models for return prediction, and \citet{capponi2025nonstationarity} study the choice of training window and model complexity. \citet{kelly2025aipm} and \citet{fu2026capt} bring attention into asset pricing \emph{across assets}; \citet{lai2025asset} apply it to factor returns over time. We instead apply attention to the \emph{time series} of macroeconomic predictors, and compare it with recurrent and econometric encoders inside one SDF.
+
+The second strand summarizes large macroeconomic panels. Principal components give consistent estimates of latent factors \citep{stock2002forecasting}, and such factors carry information about risk premia \citep{ludvigson2009macro}. \citet{gouletcoulombe2022machine} find that the factor model remains the best way to regularize a macroeconomic panel, while nonlinearities help mainly when uncertainty is high; \citet{medeiros2021forecasting} and \citet{bianchi2021bond} find gains from machine learning for inflation and bond premia. For time series more generally, simple linear models often match or beat machine learning and Transformers \citep{makridakis2018statistical,zeng2023transformers}, while \citet{kelly2024virtue} argue that complexity can help return prediction. We add evidence on macroeconomic states used as conditioning information inside an SDF rather than as inputs to a forecast.
+
+The third strand concerns robustness and inference. Anomaly returns fall after publication \citep{mclean2016academic}, many anomalies weaken under alternative methods \citep{hou2020replicating}, although \citet{jensen2023replication} reach a more favorable view, and machine-learning profits shrink under economic restrictions \citep{avramov2023machine}. \citet{harvey2016cross} stress multiple testing, and \citet{menkveld2024nonstandard} show that researchers' choices add uncertainty comparable to standard errors. We bring paired block-bootstrap inference \citep{politis1994stationary,ledoit2008robust}, seed dispersion and specification uncertainty to the comparison of deep SDFs.
+
+Section~\ref{sec:model} presents the model and Section~\ref{sec:method} the encoders, estimation and inference. Section~\ref{sec:data} describes the data. Section~\ref{sec:results} compares the encoders over 1992--2016, Section~\ref{sec:uncertainty} studies the uncertainty of the comparison, and Section~\ref{sec:post} applies the models to 2017--2025. Section~\ref{sec:conclusion} concludes. An Online Appendix contains the data construction, estimation details and additional results.
+
+\section{Model}\label{sec:model}
+
+Following CPZ, we estimate the SDF from the no-arbitrage condition $E_t[M_{t+1}R^e_{t+1,i}]=0$ for every excess return $R^e_{t+1,i}$. The SDF is a portfolio of excess returns,
+\begin{equation}
+M_{t+1} = 1 - \sum_{i=1}^{N_t} \omega(I_{t,i}, h_t)\, R^e_{t+1,i},
+\end{equation}
+where $I_{t,i}$ are firm characteristics, $h_t$ is a low-dimensional macroeconomic state, and $\omega$ is a feedforward network with two hidden layers of 64 units. The condition implies the unconditional moments
+\begin{equation}
+E\big[M_{t+1}\, R^e_{t+1,i}\, g(I_{t,i}, \tilde h_t)\big] = 0
+\end{equation}
+for any function $g$ of information at time $t$. CPZ let an adversarial network $g$, with its own macroeconomic state $\tilde h_t$, choose eight bounded instruments that maximize the pricing errors, while the SDF network minimizes them. Training has three stages: an unconditional SDF, the adversary, and the conditional SDF. We evaluate the SDF factor $F_{t+1}=\sum_i \omega_{t,i}R^e_{t+1,i}$, normalized each month to unit gross exposure.
+
+The macroeconomic history enters only through $h_t$, with four dimensions, and $\tilde h_t$, with 32. The encoder that produces these two states is the only part of the model that we change.
+
+\section{Encoders, estimation and inference}\label{sec:method}
+
+\subsection{Three encoders of the macroeconomic state}
+\paragraph{LSTM.} In the original specification each state is the hidden state of an LSTM that reads the 178 series month by month and is trained jointly with the SDF.
+
+\paragraph{Transformer.} Both LSTMs are replaced by causal Transformer encoders \citep{vaswani2017attention} with model dimension 32, four attention heads, two layers, a feedforward dimension of 64 and positional encoding. A causal mask ensures that the state at month $t$ attends only to months up to $t$, and a linear projection followed by $\tanh$ keeps the state dimensions at four and 32. Attention lets the state draw directly on any earlier month instead of passing information through a recursive memory.
+
+\paragraph{Dynamic factor model (ARIMA).} We extract the first $k$ principal components $f_t$ of the standardized series, with loadings estimated on the training period only ($k=4$ for $h_t$ and $k=32$ for $\tilde h_t$). Four components explain 33\% of the variation of the series in the training period, and 32 explain 79\%. To each component we fit an ARIMA$(p,0,q)$ model \citep{box1970time} with $p,q\le2$ and a constant, chosen by AIC on the training period. The state at month $t$ is the one-step-ahead forecast $E[f_{t+1}\mid f_1,\dots,f_t]$, computed with a causal recursion and fixed training-period parameters, standardized with training moments and passed through $\tanh$ so that it has the same bounded range as the other states. The encoder has no parameters trained by the GAN, which learns only how to use the states.
+
+\paragraph{Two ARIMA specifications.} We estimated this encoder twice and report both. In the first specification AIC alone selects the orders. When we plotted the resulting states, the second one showed a regular cycle unrelated to the data: AIC had selected an ARIMA(2,0,2) whose autoregressive and moving-average roots almost cancel, so that a series close to white noise was turned into a deterministic wave. The main specification therefore excludes candidate models in which an autoregressive and a moving-average root lie within 0.1 of each other, following the classical advice against parameter redundancy \citep{box1970time}. The screen uses training data only. It changes one of the four SDF states, whose order becomes ARIMA(1,0,0), and ten of the 32 adversary states. We adopted it on statistical grounds and before estimating the new model, but after the test results of the first specification were known. The two sets of results are therefore not independent confirmations, and we treat conclusions that hold only under the second one as weak (Section~\ref{sec:uncertainty}).
+
+For all three encoders we verify causality by perturbing future inputs and checking that earlier states do not change.
+
+\subsection{Training and ensembles}
+We use the authors' schedule of 256, 64 and 1,024 epochs for the three stages, with four adversary passes and a 64-epoch warm-up, as in their code \citep{chen2024code}. Stage one selects the checkpoint with the lowest validation loss, and stage three the one with the highest validation Sharpe ratio after the warm-up. We train nine seeds per encoder and average the raw stock weights across members before normalization. As a check on the training budget we also estimate a reduced schedule of 16, 4 and 48 epochs for the LSTM and the Transformer.
+
+\subsection{Evaluation}
+We report the monthly Sharpe ratio of each SDF factor, $\bar F/\hat\sigma_F$. To measure pricing, we follow the authors' evaluation code. The loading $\beta_{t,i}$, proportional to $E_t[R^e_{t+1,i}F_{t+1}]$, is estimated by a feedforward network of the characteristics on the training period with early stopping on validation. With $\hat R_{t+1}=(\beta_t^\top R_{t+1}/\beta_t^\top\beta_t)\,\beta_t$ and $\epsilon_{t+1}=R^e_{t+1}-\hat R_{t+1}$, explained variation and the cross-sectional $R^2$ are
+\begin{align}
+\text{EV} &= 1 - \frac{\frac{1}{T}\sum_t \frac{1}{N_t}\sum_i \epsilon_{t+1,i}^2}{\frac{1}{T}\sum_t \frac{1}{N_t}\sum_i (R^e_{t+1,i})^2}, &
+\text{XS-}R^2 &= 1 - \frac{\frac{1}{N}\sum_i \big(\frac{1}{T_i}\sum_t \epsilon_{t+1,i}\big)^2}{\frac{1}{N}\sum_i \big(\frac{1}{T_i}\sum_t R^e_{t+1,i}\big)^2},
+\end{align}
+and the weighted XS-$R^2$ weights stock $i$ by its number of observations $T_i$. A single loading network is noisy, so we average five networks with different seeds and repeat the procedure with a second, independent set of five. Applied to the authors' published SDF, this gives 0.077, 0.035 and 0.21, against 0.07, 0.04 and 0.22 in their code output.
+
+We also regress five equal-weighted decile spreads (short-term reversal, momentum, size, book-to-market and standardized unexplained volume, SUV) on each SDF factor and report the intercepts.
+
+\subsection{Inference}
+All intervals come from a paired circular block bootstrap \citep{politis1994stationary,ledoit2008robust} with 12-month blocks and 10,000 draws (2,000 for pricing statistics). The same resampled months are applied to every model, so the intervals for differences use the strong correlation between the factors. We report basic pointwise intervals and, for Sharpe-ratio differences, simultaneous intervals based on the maximum absolute studentized statistic across all pairs; blocks of 6 and 24 months serve as a check. The networks are held fixed in the bootstrap. Its intervals therefore describe the sampling of test months, not the estimation of the networks, whose variation we report separately.
+
+\section{Data}\label{sec:data}
+
+For 1967--2016 we use the data released by CPZ: monthly excess returns of U.S. stocks with 46 firm characteristics, each rank-normalized every month to $[-0.5,0.5]$, and 178 macroeconomic predictors. The sample is split into a training period (1967--1986, 240 months), a validation period (1987--1991, 60 months) and a test period (1992--2016, 300 months). Only stocks with all characteristics enter a month, which gives between 430 and 2,826 stocks. The macroeconomic series are standardized with training-period moments. They are revised data, not real-time vintages.
+
+For 2017--2025 we rebuild the same variables from CRSP, Compustat, FRED-MD \citep{mccracken2016fred} and the predictors of \citet{welch2008comprehensive}. By matching returns we recover the CRSP identifier of 99.3\% of the stocks in the released panel, which lets us compare every characteristic with its released value stock by stock. Over 1967--2016, 40 of the 46 rebuilt characteristics have a mean rank correlation of at least 0.99 with the released values and the other six lie between 0.90 and 0.97; the rebuilt FRED-MD series have a median correlation of 0.99 with the released ones. The new panel has on average 2,062 stocks per month. Online Appendix~A describes the construction.
+
+Regimes use the NBER recession indicator \citep{fredusrec} and a lagged 12-month market-volatility indicator whose threshold is the training-period median.
+
+\section{Comparing the encoders, 1992--2016}\label{sec:results}
+
+\subsection{Reproducing CPZ}\label{sec:replication}
+Table~\ref{tab:sharpe} compares our Sharpe ratios with the published ones. The Fama--French benchmarks match within 0.01, which confirms that returns and timing are aligned. The least-squares SDF is close to the original out of sample (0.41 against 0.42), and the elastic net somewhat lower (0.41 against 0.50). Our GAN with the LSTM encoder reaches a test Sharpe ratio of 0.76 against the published 0.75, and its factor has a correlation of 0.83 with the authors' released factor. It also matches the released factor on pricing (Table~\ref{tab:encoders}, Panel~B). The return-forecasting network beats its published value because its portfolio is 40--50\% net long and carries market and small-stock exposure, so its Sharpe ratio is not comparable with those of the roughly market-neutral SDFs.
+
+\subsection{Sharpe ratios}\label{sec:encoders}
+Table~\ref{tab:encoders} reports the main comparison and Table~\ref{tab:diffs} the differences between encoders. The ARIMA-based SDF has a test Sharpe ratio of 0.78, the LSTM 0.76 and the Transformer 0.64. The difference between ARIMA and the LSTM is 0.02, with an interval of $[-0.12,0.14]$, so the data cannot separate them. The ARIMA states summarize the 178 series with four fixed linear factors and their one-step-ahead forecasts. That they do as well as a jointly trained LSTM indicates that the macroeconomic information that matters for this SDF is low-dimensional and approximately linear.
+
+The encoders differ more in sample. The Transformer has the highest training Sharpe ratio (3.10) and the lowest test Sharpe ratio, while the ARIMA-based SDF has the lowest training Sharpe ratio (2.03). The ratio of test to training Sharpe ratio is 0.39 for ARIMA, 0.26 for the LSTM and 0.21 for the Transformer: the more flexible the encoder, the more of its in-sample performance it loses.
+
+The Transformer's Sharpe ratio is 0.12 below the LSTM's. The pointwise interval, $[0.01,0.23]$, excludes zero for all three block lengths, but the simultaneous interval, $[-0.02,0.26]$, does not. The ranking is the same under the reduced training schedule, where the LSTM reaches 0.46 and the Transformer 0.30. We see two likely reasons. The encoder learns from one series of 240 training months, whereas attention has succeeded with very large training sets or, in asset pricing, across thousands of stocks \citep{kelly2025aipm,fu2026capt}. And since four linear factors with short memory suffice, there seems to be little long-range dependence for attention to exploit.
+
+\subsection{Pricing of individual stocks and characteristic spreads}\label{sec:portfolios}
+The ARIMA-based SDF explains 8.5\% of the variation of individual returns, against 6.9\% for the LSTM and 6.2\% for the Transformer, and also has the highest cross-sectional $R^2$ of the three (Table~\ref{tab:encoders}, Panel~B). With the loadings held fixed, the EV difference to the LSTM is 0.017 with an interval of $[0.012,0.021]$, and the difference to the Transformer is 0.024 with an interval of $[0.016,0.030]$ (Table~\ref{tab:diffs}). These intervals exclude the noise of the loading network, which is of the same order, so the ranking is better supported than the size of the gaps.
+
+A high EV does not imply a high Sharpe ratio. Under the reduced schedule the Transformer-based SDF has a higher EV (0.098) than any of the fully trained encoders, despite a much lower Sharpe ratio, and the return-forecasting network, with its market exposure, reaches 0.112 (Online Appendix~C). EV rewards a factor that captures common variation, which is why we read the two kinds of measures together.
+
+The SDFs also differ in what they price. Their correlations are between 0.68 and 0.80, and all three have large Fama--French five-factor alphas. Table~\ref{tab:spreads} shows that all of them leave significant alphas on size and SUV. The momentum spread has an alpha of $-0.32\%$ per month ($t=-0.5$) against the ARIMA-based SDF, compared with $-1.28\%$ ($t=-2.2$) for the LSTM and $-2.33\%$ ($t=-4.6$) for the Transformer. Since momentum returns depend strongly on market conditions, the difference suggests that the macroeconomic state matters for which strategies an SDF prices, even when it matters little for the Sharpe ratio.
+
+\subsection{What the linear states measure}\label{sec:structure}
+The states of the factor model can be interpreted, which is not possible for the LSTM and the Transformer. Figure~\ref{fig:states} plots the four states of the SDF network. The first is \emph{real activity}: 65\% of its loadings fall on labor-market and output series, and it drops in every NBER recession. The second is \emph{aggregate profitability}, with 91\% of its loadings on cross-sectional averages of firm characteristics such as operating profitability and return on assets. The third combines \emph{stock-market valuation and credit} conditions, and the fourth captures \emph{aggregate value ratios} such as book-to-market and Tobin's $q$, together with hours worked. Online Appendix~B lists the loadings.
+
+\subsection{Time variation and regimes}\label{sec:time}
+Table~\ref{tab:regimes} and Figure~\ref{fig:regimes} split the test period by time, business cycle and market volatility, with the models held fixed. Every SDF earns a much lower Sharpe ratio after 2003. The authors' factor falls from 1.08 to 0.49, the LSTM-based SDF from 1.10 to 0.50, the Transformer from 0.90 to 0.42 and the ARIMA-based SDF from 1.04 to 0.60. The decline is significant for the LSTM and the Transformer, but not for ARIMA or, narrowly, for the authors' factor. This does not show that ARIMA declines less than the others, since the intervals overlap widely.
+
+In expansions and in calm markets no difference between encoders is significant. In the 26 recession months the ARIMA-based SDF earns 0.91, against 0.59 for the LSTM and 0.34 for the Transformer, and in volatile months 0.75 against 0.69 and 0.49. The advantage over the Transformer is significant in both regimes, the advantage over the LSTM in neither. These comparisons rest on few months, are not adjusted for the number of regimes examined, and, as the next section shows, depend on the ARIMA specification. We regard them as suggestive.
+
+\section{How certain is the comparison?}\label{sec:uncertainty}
+
+\paragraph{Sampling.} With 300 test months, the 95\% interval of a single Sharpe ratio is about 0.4 wide. Pairing the models narrows the intervals for differences, but only one of the three pairwise differences between encoders is significant pointwise, and none is after adjusting for all pairs.
+
+\paragraph{Seeds.} Single networks are much weaker and more dispersed than ensembles. Test Sharpe ratios range from 0.45 to 0.63 across ARIMA seeds, from 0.39 to 0.68 across LSTM seeds and from 0.34 to 0.52 across Transformer seeds. A comparison based on one seed per model could produce almost any ranking.
+
+\paragraph{Loadings.} With a single loading network, the test EV of the authors' factor ranges from 0.02 to 0.08 across five seeds, more than any difference between models. Averaging five networks reduces this noise, but the two independent ensembles still differ by up to 0.018. Studies that compare deep SDFs on EV and cross-sectional $R^2$ should report this source of variation.
+
+\paragraph{Specification.} Table~\ref{tab:spec} compares the two ARIMA specifications. Replacing one redundant model among the four SDF states, and ten among the adversary states, moves the test Sharpe ratio from 0.70 to 0.78. This change of 0.08 is larger than the gap to the LSTM, and it reverses its sign: the first specification is 0.06 below the LSTM and the main one 0.02 above. The table therefore separates robust from fragile conclusions. Under both specifications the Sharpe ratio of the ARIMA encoder is statistically indistinguishable from that of the LSTM, the ARIMA-based SDF has the highest EV of the three encoders with intervals that exclude zero, it leaves no significant momentum alpha, and its decline after 2003 is not significant. By contrast, its first place in Sharpe ratios and its significant advantage over the Transformer in recessions and volatile markets appear only under the main specification; under the first one it trails the LSTM significantly in expansions and the Transformer in calm markets. We do not base conclusions on these.
+
+Taken together, the evidence supports the claim that a linear encoder is sufficient, not the claim that it is superior.
+
+\section{New data, 2017--2025}\label{sec:post}
+
+The data of CPZ end in 2016. We apply the 27 trained networks to 2017--2025 without changing any parameter: the network weights, the principal-component loadings, the ARIMA parameters and the standardization all remain those estimated with data up to 1991. This is a demanding test, because the new period begins 25 years after the estimation sample ends. It is an out-of-sample test for all models, although its first years precede the first circulation of the original paper.
+
+\paragraph{Sharpe ratios.} Performance falls sharply for all encoders (Table~\ref{tab:post}). The monthly Sharpe ratio drops from 0.78 to 0.12 for ARIMA, from 0.76 to 0.14 for the LSTM and from 0.64 to 0.20 for the Transformer, against 0.23 for the market. All three intervals for 2017--2025 include zero. The rebuilt data do not explain the fall: evaluated on our rebuilt stock panel, the same networks reach 0.82, 0.79 and 0.71 over 1992--2016, at least as high as on the released data. The Transformer now has the highest Sharpe ratio and ARIMA the lowest, but all pairwise intervals include zero.
+
+\paragraph{The COVID-19 years.} The fall is not uniform over time (Figure~\ref{fig:post}). The SDFs earn Sharpe ratios of 0.34--0.80 in 2017--2019, lose money in 2020--2021 and earn 0.25--0.28 in 2022--2025. Within the last period, most of the gain comes in 2022, and all three lose again in 2025. Without 2020--2021 the Sharpe ratios would be 0.28--0.37, against 0.19 for the market; since these two years are chosen after the fact, we report this only to locate the losses. Scaled to 15\% annual volatility over 1992--2016, as in Figure~\ref{fig:post}, the ARIMA-based SDF loses 45\% in 2020, the LSTM 32\% and the Transformer 11\%. The worst month is November 2020 for ARIMA and the LSTM, when vaccine news triggered a rally in which the market rose by 12.4\% and the momentum factor fell by 12.6\%, and January 2021 for the Transformer, when the size factor rose by 7.1\%. The pattern resembles the momentum crashes of \citet{daniel2016momentum}, which occur when markets rebound after a decline.
+
+\paragraph{Alphas and pricing.} Table~\ref{tab:postalpha} shows two different pictures. Alphas on the Fama--French five factors and momentum fall from 0.58--0.75\% per month to 0.10--0.14\%, and are no longer significant. They are still large in 2017--2019, negative in 2020--2021 and insignificant afterwards. Explained variation, in contrast, does not fall at all. The ARIMA-based SDF explains 8.1\% of the variation of individual returns over 2017--2025 and 7.9\% over 1992--2016, and it still ranks first. What disappears is the ability to explain \emph{average} returns: the weighted cross-sectional $R^2$ falls from about 0.2 to below 0.04. The SDFs continue to describe how stocks move together, but the premia attached to these movements have shrunk. Over 2017--2025 none of the average returns on the reversal, momentum, size, value and SUV spreads is significant at the 5\% level.
+
+\paragraph{Interpretation.} Because the decline is common to all encoders, the macroeconomic state is unlikely to be its cause. It is consistent with the weakening of anomaly returns documented by \citet{mclean2016academic}, and it continues the decline that all SDFs, including the authors' own, already show after 2003. An SDF estimated once on data up to 1991 should not be expected to keep its performance three decades later. Whether re-estimation would restore it is a question that our design, with fixed parameters, cannot answer.
+
+\section{Conclusion}\label{sec:conclusion}
+
+We ask how a deep-learning SDF should read the economy. Inside the no-arbitrage model of CPZ, we replace the LSTM that summarizes 178 macroeconomic series with a linear dynamic factor model and with a causal Transformer, and change nothing else. The linear encoder matches the LSTM's Sharpe ratio and explains more of the variation of individual stock returns, under both specifications that we estimated. Attention does not improve on recurrence. Its advantage in other fields may need far more data than a macroeconomic history of 240 months provides.
+
+Three implications follow. For the design of deep SDFs, flexibility is better spent on the cross-section of firm characteristics, where data are plentiful, than on the macroeconomic time series, where a transparent linear state is sufficient. For the evaluation of deep SDFs, differences between architectures should be judged against sampling, seed, loading and specification uncertainty; a defensible change in the ARIMA orders moves the Sharpe ratio by more than the gap between a linear and a recurrent encoder. For their use, performance estimated on one sample should not be extrapolated: on new data for 2017--2025 the SDFs still explain the common variation of returns, but most of their Sharpe ratio is gone.
+
+Our evidence is limited to one model, one market and monthly data. Deep encoders may do better with higher-frequency or pooled international data, and SDFs that are re-estimated as data arrive may recover part of the lost performance. We leave both questions to future work.
+
+\clearpage
+\singlespacing
+\bibliographystyle{plainnat}
+\bibliography{../paper1/references}
+
+\clearpage
+\input{tables/sharpe}
+\input{tables/encoders}
+\input{tables/diffs}
+\input{tables/spec}
+\input{tables/spreads}
+\input{tables/regimes}
+\input{tables/post}
+\input{tables/postalpha}
+\clearpage
+
+\begin{figure}[p]\centering
+\includegraphics[width=0.95\linewidth]{arima_states.png}
+\caption{The four ARIMA macroeconomic states used by the SDF network, 1967--2016. Shaded areas are NBER recessions; dotted lines mark the start of the validation and test periods. The dashed line in the second panel is the state under the first specification, whose cycle is an artifact of a redundant ARIMA(2,0,2) model; the other three states are identical in both specifications.}\label{fig:states}
+\alttext{Four stacked line charts of monthly states between minus one and one. The first, real activity, drops in every shaded recession. In the second panel the dashed line of the first specification follows a regular wave that the main specification does not show.}
+\end{figure}
+
+\begin{figure}[p]\centering
+\begin{subfigure}{0.88\linewidth}\centering\includegraphics[width=\linewidth]{rolling_sharpe.png}\caption{Trailing 60-month Sharpe ratio}\end{subfigure}
+
+\begin{subfigure}{0.74\linewidth}\centering\includegraphics[width=\linewidth]{app_regimes.png}\caption{Sharpe ratio by regime}\end{subfigure}
+\caption{Performance over time and across regimes, 1992--2016. In panel (a) each point uses the 60 months ending in that month. Models are fixed after training.}\label{fig:regimes}
+\alttext{Panel (a): line chart in which the rolling Sharpe ratios of all SDFs decline after the early 2000s. Panel (b): bar chart of Sharpe ratios by regime, with the widest gaps between encoders in recessions.}
+\end{figure}
+
+\begin{figure}[p]\centering
+\begin{subfigure}{0.88\linewidth}\centering\includegraphics[width=\linewidth]{post2016_cumulative.png}\caption{Cumulative log returns, scaled to 15\% annual volatility over 1992--2016}\end{subfigure}
+
+\begin{subfigure}{0.88\linewidth}\centering\includegraphics[width=\linewidth]{post2016_rolling.png}\caption{Trailing 60-month Sharpe ratio}\end{subfigure}
+\caption{Performance of the SDFs and the market, 1992--2025. The dotted line marks the start of the new data in January 2017; the shaded area in panel (a) marks the COVID-19 years 2020--2021.}\label{fig:post}
+\alttext{Panel (a): cumulative returns of the three SDFs rise steadily until 2016, flatten, fall in 2020 and 2021 and rise again in 2022. Panel (b): rolling Sharpe ratios fall to around zero in 2021 and then partly recover.}
+\end{figure}
+\end{document}

@@ -23,21 +23,23 @@ objective, adversary, training schedule and evaluation:
 | Chen, Pelger and Zhu (published) | 2.68 | 1.43 | 0.75 |
 | GAN-LSTM, full schedule (replication) | 2.93 | 1.29 | 0.76 |
 | GAN-Transformer, full schedule | 3.10 | 1.25 | 0.64 |
-| GAN-ARIMA, full schedule | 2.03 | 1.40 | 0.79 |
+| GAN-ARIMA, full schedule (main specification) | 2.03 | 1.40 | 0.78 |
+| GAN-ARIMA, first specification (no redundancy screen) | 2.16 | 1.32 | 0.70 |
 
 Pricing of individual stocks (test; loadings averaged over two independent five-network ensembles):
 explained variation / cross-sectional R² / weighted cross-sectional R² are 0.085 / 0.041 / 0.236 for ARIMA,
 0.069 / 0.034 / 0.210 for the LSTM, 0.062 / 0.034 / 0.207 for the Transformer, and 0.077 / 0.035 / 0.212
 for the authors' published SDF.
-Test Sharpe differences (12-month block bootstrap, 95%): LSTM − Transformer 0.12 [0.02, 0.23];
-ARIMA − LSTM 0.03 [−0.12, 0.14]; ARIMA − Transformer 0.14 [−0.04, 0.33].
+Test Sharpe differences (12-month block bootstrap, 95%): LSTM − Transformer 0.12 [0.01, 0.23];
+ARIMA − LSTM 0.02 [−0.12, 0.14]; ARIMA − Transformer 0.14 [−0.04, 0.33].
 Subperiods, regimes and seed dispersion are in `results/time_regime/`; intervals in `results/encoder_comparison/`.
 See `results/pricing_metrics/`.
 
 ## Layout
 
 ```
-paper/paper1/        LaTeX draft (main.tex, literature.tex, references.bib)
+paper/paper1/        working-paper draft (main.tex, literature.tex, references.bib)
+paper/paper1_jfec/   journal version with corrected numbers and figures, plus online appendix
 src/models/          GAN SDF with LSTM / Transformer encoders; ARIMA state encoder
 scripts/             pricing metrics, ARIMA training, pipeline helpers
 notebooks/           01–012: data preparation, replication, extensions, uncertainty

@@ -1,0 +1,25 @@
+\begin{table}[p]\centering\singlespacing\small\setlength{\tabcolsep}{4pt}
+\caption{Two specifications of the ARIMA encoder, test period 1992--2016}\label{tab:spec}
+\begin{tabular}{lcc}\toprule
+ & First specification & Main specification\\
+ & (AIC only) & (AIC, redundancy screen)\\\midrule
+Sharpe ratio, train & 2.16 & 2.03\\
+Sharpe ratio, validation & 1.32 & 1.40\\
+Sharpe ratio, test [95\%] & 0.70 [0.46, 0.88] & 0.78 [0.56, 0.96]\\
+Single seeds, test: mean (s.d.) & 0.48 (0.12) & 0.54 (0.07)\\
+Test Sharpe, ARIMA $-$ LSTM & $-$0.06 [$-$0.23, 0.07] & 0.02 [$-$0.12, 0.14]\\
+Test Sharpe, ARIMA $-$ Transformer & 0.06 [$-$0.15, 0.27] & 0.14 [$-$0.04, 0.33]\\
+EV & 0.080 & 0.085\\
+Weighted XS-$R^2$ & 0.229 & 0.236\\
+EV, ARIMA $-$ LSTM & 0.011 [0.008, 0.013] & 0.017 [0.012, 0.021]\\
+EV, ARIMA $-$ Transformer & 0.018 [0.013, 0.022] & 0.024 [0.016, 0.030]\\
+Momentum spread alpha, \% ($t$) & 0.13 (0.2) & $-$0.32 ($-$0.5)\\
+Sharpe ratio, 2004--2016 & 0.57 & 0.60\\
+Decline after 2003 [95\%] & 0.31 [$-$0.28, 0.68] & 0.45 [$-$0.09, 0.80]\\
+Sharpe ratio, recessions & 0.79 & 0.91\\
+Recessions, ARIMA $-$ Transformer & 0.44 [$-$0.18, 0.87] & 0.57 [0.13, 0.99]\\
+Sharpe ratio, high volatility & 0.69 & 0.75\\
+High volatility, ARIMA $-$ Transformer & 0.19 [$-$0.09, 0.47] & 0.26 [0.01, 0.52]\\
+\bottomrule\end{tabular}
+\par\smallskip\parbox{0.95\linewidth}{\footnotesize \textit{Notes:} Both specifications select ARIMA$(p,0,q)$ orders with $p,q\le2$ by AIC on 1967--1986. The main specification also excludes fits in which an autoregressive and a moving-average root nearly coincide, which changes one of the four SDF states and ten of the 32 adversary states. Each column is a separate nine-seed ensemble. Brackets are basic 95\% block-bootstrap intervals with 12-month blocks.}
+\end{table}

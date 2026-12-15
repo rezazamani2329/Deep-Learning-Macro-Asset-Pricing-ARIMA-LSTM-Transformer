@@ -1,0 +1,23 @@
+\begin{table}[p]\centering\singlespacing\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Performance of the frozen SDFs after the original sample, 2017--2025}\label{tab:post}
+\begin{tabular}{lcccc}\toprule
+ & ARIMA & LSTM & Transformer & Market\\\midrule
+\multicolumn{5}{l}{\emph{Panel A: Monthly Sharpe ratio of the nine-seed ensemble}}\\
+1992--2016, released data & 0.78 & 0.76 & 0.64 & 0.15\\
+2017--2025, new data & 0.12 & 0.14 & 0.20 & 0.23\\
+\quad 2017--2019 & 0.34 & 0.50 & 0.80 & 0.31\\
+\quad 2020--2021 (COVID-19) & $-$0.25 & $-$0.36 & $-$0.11 & 0.34\\
+\quad 2022--2025 & 0.28 & 0.28 & 0.25 & 0.13\\
+\quad Without 2020--2021 & 0.28 & 0.34 & 0.37 & 0.19\\
+\quad High volatility (60 months) & 0.13 & 0.17 & 0.24 & 0.37\\
+\quad Low volatility (48 months) & 0.11 & 0.11 & 0.15 & 0.02\\
+2017--2025, seed mean (s.d.) & 0.10 (0.10) & 0.08 (0.10) & 0.13 (0.08) & \\
+1992--2016, rebuilt stock data & 0.82 & 0.79 & 0.71 & \\
+\midrule\multicolumn{5}{l}{\emph{Panel B: 2017--2025, 95\% block-bootstrap intervals}}\\
+Sharpe ratio & [$-$0.22, 0.41] & [$-$0.22, 0.45] & [$-$0.12, 0.46] & \\
+\midrule & ARIMA $-$ LSTM & ARIMA $-$ Transf. & LSTM $-$ Transf. & \\
+Sharpe difference & $-$0.02 & $-$0.09 & $-$0.07 & \\
+\quad interval & [$-$0.14, 0.10] & [$-$0.23, 0.07] & [$-$0.16, 0.04] & \\
+\bottomrule\end{tabular}
+\par\smallskip\parbox{0.95\linewidth}{\footnotesize \textit{Notes:} Nine-seed ensembles estimated on 1967--1991 and applied without re-estimation. The 2017--2025 rows use our rebuild of the CPZ data from CRSP, Compustat, FRED-MD and \citet{welch2008comprehensive}. The row ``rebuilt stock data'' evaluates the same networks over 1992--2016 on the rebuilt stock panel. Market is the Fama--French market excess return. Intervals are basic, with 12-month blocks and 10,000 draws.}
+\end{table}

@@ -1,0 +1,17 @@
+\begin{table}[p]\centering\singlespacing\small\setlength{\tabcolsep}{4pt}
+\caption{Paired differences between encoders, test period 1992--2016}\label{tab:diffs}
+\begin{tabular}{lccc}\toprule
+ & ARIMA $-$ LSTM & ARIMA $-$ Transf. & LSTM $-$ Transf.\\\midrule
+Sharpe ratio & 0.02 & 0.14 & 0.12\\
+\quad pointwise, 12-month blocks & [$-$0.12, 0.14] & [$-$0.04, 0.33] & [0.01, 0.23]\\
+\quad simultaneous, 12-month blocks & [$-$0.15, 0.20] & [$-$0.10, 0.38] & [$-$0.02, 0.26]\\
+\quad pointwise, 6-month blocks & [$-$0.13, 0.15] & [$-$0.04, 0.32] & [0.01, 0.23]\\
+\quad pointwise, 24-month blocks & [$-$0.12, 0.14] & [$-$0.04, 0.33] & [0.01, 0.23]\\
+EV & 0.017 & 0.024 & 0.007\\
+\quad pointwise & [0.012, 0.021] & [0.016, 0.030] & [0.004, 0.009]\\
+Weighted XS-$R^2$ & 0.026 & 0.030 & 0.004\\
+\quad pointwise & [0.008, 0.042] & [$-$0.002, 0.047] & [$-$0.010, 0.006]\\
+Correlation of factors & 0.76 & 0.68 & 0.80\\
+\bottomrule\end{tabular}
+\par\smallskip\parbox{0.95\linewidth}{\footnotesize \textit{Notes:} Basic 95\% intervals from a paired circular block bootstrap with 12-month blocks unless noted. Simultaneous intervals cover all six pairwise Sharpe-ratio differences among the three encoders and the CPZ released factor. Pricing intervals hold the estimated loadings fixed and resample months, so they exclude estimation noise in the loading network.}
+\end{table}

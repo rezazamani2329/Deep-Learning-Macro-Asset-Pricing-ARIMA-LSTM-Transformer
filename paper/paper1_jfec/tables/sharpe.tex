@@ -1,0 +1,15 @@
+\begin{table}[p]\centering\singlespacing\small\setlength{\tabcolsep}{4pt}
+\caption{Monthly Sharpe ratios of SDF factors: reproduction and CPZ}\label{tab:sharpe}
+\begin{tabular}{lcccccc}\toprule
+ & \multicolumn{2}{c}{Train 1967--86} & \multicolumn{2}{c}{Validation 1987--91} & \multicolumn{2}{c}{Test 1992--2016}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Model & Ours & CPZ & Ours & CPZ & Ours & CPZ\\\midrule
+FF-3 & 0.27 & 0.27 & $-$0.09 & $-$0.09 & 0.20 & 0.19\\
+FF-5 & 0.47 & 0.48 & 0.40 & 0.40 & 0.22 & 0.22\\
+LS & 2.02 & 1.80 & 0.76 & 0.58 & 0.41 & 0.42\\
+EN & 1.12 & 1.37 & 1.03 & 1.15 & 0.41 & 0.50\\
+FFN & 0.66 & 0.45 & 0.84 & 0.42 & 0.57 & 0.44\\
+GAN (LSTM) & 2.93 & 2.68 & 1.29 & 1.43 & 0.76 & 0.75\\
+\bottomrule\end{tabular}
+\par\smallskip\parbox{0.95\linewidth}{\footnotesize \textit{Notes:} FF-3 and FF-5 are Fama--French tangency portfolios, LS and EN the least-squares and elastic-net SDFs, FFN the return-forecasting network, and GAN the nine-seed ensemble with the LSTM encoder and the authors' full training schedule. ``CPZ'' columns are the published values.}
+\end{table}
