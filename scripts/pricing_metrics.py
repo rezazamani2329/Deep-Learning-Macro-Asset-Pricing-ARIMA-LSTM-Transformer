@@ -94,7 +94,7 @@ def load_factors():
         a = pd.read_csv(arima, parse_dates=["date"]).set_index("date")
         wide["GAN-ARIMA (full)"] = a["gan_arima"]
     off_path = next((p for p in [ROOT / "results/tables/gan_official_sdf_comparison.csv",
-                                 ROOT.parent / "project /github/Deep-Learning-in-Asset-Pricing_-Replication-project/results/tables/gan_official_sdf_comparison.csv"]
+                                 ROOT.parent / "deep_learning1" / "project /github/Deep-Learning-in-Asset-Pricing_-Replication-project/results/tables/gan_official_sdf_comparison.csv"]
                      if p.exists()), None)
     if off_path is not None:
         o = pd.read_csv(off_path, parse_dates=["date"]).set_index("date")
@@ -183,7 +183,7 @@ def decile_alphas(panel, F, names, a, b, chars=("st_rev", "r12_2", "lme", "beme"
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--datasets", default=str(ROOT.parent / "project " / "datasets"))
+    ap.add_argument("--datasets", default=str(ROOT / "datasets"))
     ap.add_argument("--quick", action="store_true", help="only GAN models, fewer epochs")
     ap.add_argument("--beta-seed", type=int, default=0, help="seed of the (first) beta network")
     ap.add_argument("--beta-ensemble", type=int, default=1,

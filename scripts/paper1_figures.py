@@ -36,7 +36,7 @@ from arima_state import build_arima_states  # noqa: E402
 import encoder_comparison_stats as ecs  # noqa: E402
 
 FIG = ROOT / "paper/paper1/figures"
-USREC = ROOT.parent / "Deep-Learning-in-Asset-Pricing_-Replication-project/data/external/usrec_fred.csv"
+USREC = ROOT.parent / "deep_learning1" / "Deep-Learning-in-Asset-Pricing_-Replication-project/data/external/usrec_fred.csv"
 COLORS = {"ARIMA": "#1b9e77", "LSTM": "#d95f02", "Transformer": "#7570b3", "CPZ published": "#666666"}
 
 

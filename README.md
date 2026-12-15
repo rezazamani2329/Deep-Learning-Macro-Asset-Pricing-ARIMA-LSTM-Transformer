@@ -329,7 +329,7 @@ The first one runs in a fresh copy of this repository. The second one also needs
 **Paths to change first.** Some scripts still contain folder paths from the author's computer:
 
 - `scripts/newdata/` (start with `wrds_conn.py` and `assemble.py`), `frozen_oos_2017_2025.py`, `post2016_analysis.py` and `paper1_post2016.py` contain full paths to the data folders.
-- `encoder_comparison_stats.py`, `post2016_analysis.py` and the figure and table scripts look for the CPZ data, the Fama–French factors or the NBER recession series in folders next to this repository.
+- `encoder_comparison_stats.py`, `post2016_analysis.py` and the figure and table scripts look for the CPZ data, the Fama–French factors or the NBER recession series in a folder named `deep_learning1` next to this repository.
 
 ## 8. Data
 

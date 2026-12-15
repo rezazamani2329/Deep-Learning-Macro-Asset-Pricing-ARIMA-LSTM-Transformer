@@ -30,7 +30,7 @@ import numpy as np, pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]; RES = ROOT / "results"
 TAB = ROOT / "paper/paper1_jfec/tables"; TAB.mkdir(parents=True, exist_ok=True)
-DATA = ROOT.parent / "project "
+DATA = ROOT.parent / "deep_learning1" / "project "
 ENC = ["ARIMA", "LSTM", "Transformer"]; M4 = ENC + ["CPZ published"]
 PN = {"ARIMA": "GAN-ARIMA (full)", "LSTM": "GAN-LSTM (full)", "Transformer": "GAN-Transformer (full)", "CPZ published": "GAN (official)"}
 PAIRS = [("ARIMA", "LSTM"), ("ARIMA", "Transformer"), ("LSTM", "Transformer")]

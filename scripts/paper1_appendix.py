@@ -43,7 +43,7 @@ TAB = ROOT / "paper/paper1/tables"; TAB.mkdir(parents=True, exist_ok=True)
 FIG = ROOT / "paper/paper1/figures"; FIG.mkdir(parents=True, exist_ok=True)
 RES = ROOT / "results"
 ARIMA = RES / "arima_macro_state"
-DATA = ROOT.parent / "project " / "datasets"
+DATA = ROOT.parent / "deep_learning1" / "project " / "datasets"
 ENC = ["ARIMA", "LSTM", "Transformer"]
 MODELS = ENC + ["CPZ published"]
 COLORS = {"ARIMA": "#1b9e77", "LSTM": "#d95f02", "Transformer": "#7570b3", "CPZ published": "#666666"}

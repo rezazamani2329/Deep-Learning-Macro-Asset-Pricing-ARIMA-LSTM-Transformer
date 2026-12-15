@@ -2,7 +2,9 @@
 
 **Aim of this folder.** These files contain the networks and the training code. The notebooks and scripts import them.
 
-**Why the explanations are here and not inside the files.** Every saved network is stored with a check sum of the code that trained it. If one character in these files changes, even in a comment, the training code treats the saved networks as outdated and trains them again. The files are therefore left untouched.
+**Why the explanations are here and not inside the files.** Every saved network is stored with a check sum of the code that trained it. If one character in these files changes, even in a comment, the training code stops with the error "Checkpoint configuration differs" instead of reusing the saved networks. The files are therefore left untouched.
+
+**If you move or copy the repository,** the same error appears when you restart the training, because the full folder path is stored too. Move the saved networks to another folder first if you want to train again. Reading, testing and evaluating the saved networks is not affected.
 
 ## Which file is used where
 

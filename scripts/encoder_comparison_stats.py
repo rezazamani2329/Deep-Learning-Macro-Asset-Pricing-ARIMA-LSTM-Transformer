@@ -46,7 +46,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "results" / "encoder_comparison"
 OUT.mkdir(parents=True, exist_ok=True)
 DRAWS = 10000
-FF5 = Path(__file__).resolve().parents[2] / "Deep-Learning-in-Asset-Pricing_-Replication-project/data/external/fama_french_5_monthly.csv"
+FF5 = Path(__file__).resolve().parents[2] / "deep_learning1" / "Deep-Learning-in-Asset-Pricing_-Replication-project/data/external/fama_french_5_monthly.csv"
 
 
 def sr(x, axis=0):

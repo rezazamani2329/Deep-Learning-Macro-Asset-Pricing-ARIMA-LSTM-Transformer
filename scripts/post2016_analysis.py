@@ -44,7 +44,7 @@ import pricing_metrics as pm
 OUT = ROOT / "results/post2016_analysis"; OUT.mkdir(parents=True, exist_ok=True)
 CPZ = Path("/Users/reza/Desktop/mfe-term_3/deep_learning1/project /datasets")
 NEW = Path("/Users/reza/Desktop/mfe-term_3/deep_learning1/project /datasets_new")
-EXT = ROOT.parent / "Deep-Learning-in-Asset-Pricing_-Replication-project/data/external"
+EXT = ROOT.parent / "deep_learning1" / "Deep-Learning-in-Asset-Pricing_-Replication-project/data/external"
 MODELS = ["ARIMA", "LSTM", "Transformer"]
 DATES = pd.date_range("1967-01-01", "2025-12-01", freq="MS")
 SPL = {"test": (300, 600), "post": (600, 708), "post_ex_covid": None}

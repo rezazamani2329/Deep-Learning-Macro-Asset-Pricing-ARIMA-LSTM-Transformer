@@ -89,7 +89,7 @@ for name in ["models", "tables", "factors"]:
 
 DATES = pd.date_range("1967-01-01", "2016-12-01", freq="MS")
 LABELS = np.array(["train"] * 240 + ["validation"] * 60 + ["test"] * 300)
-DATASETS_ROOT = next(p for p in [ROOT / "datasets", ROOT.parent / "datasets", ROOT.parent / "project " / "datasets"]
+DATASETS_ROOT = next(p for p in [ROOT / "datasets", ROOT.parent / "datasets", ROOT.parent / "deep_learning1" / "project " / "datasets"]
                      if (p / "char" / "Char_train.npz").exists())
 MACRO_PATH = ROOT / "results" / "macro" / "macro_lstm_input.parquet"
 

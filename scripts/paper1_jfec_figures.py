@@ -48,7 +48,7 @@ def find(x):
 s = next(find(ck), None); print("max diff to trained states:", None if s is None else float(np.abs(s.squeeze(0).numpy() - new).max()))
 print("other states equal across specifications:", [bool(np.allclose(new[:, j], old[:, j])) for j in range(4)])
 rec = pd.read_csv(ROOT / "results/regime_analysis/tables/monthly_regime_labels.csv", nrows=1).columns.tolist()
-u = pd.read_csv(ROOT.parent / "data_for_paper/6_external/usrec_fred.csv"); u.columns = ["date", "r"]; u = u.assign(date=pd.to_datetime(u.date)).set_index("date").r.reindex(d).fillna(0)
+u = pd.read_csv(ROOT.parent / "deep_learning1" / "data_for_paper/6_external/usrec_fred.csv"); u.columns = ["date", "r"]; u = u.assign(date=pd.to_datetime(u.date)).set_index("date").r.reindex(d).fillna(0)
 fig, ax = plt.subplots(4, 1, figsize=(8, 7), sharex=True)
 for j, (a, n) in enumerate(zip(ax, ["1: Real activity", "2: Aggregate\nprofitability", "3: Valuation\nand credit", "4: Aggregate\nvalue ratios"])):
     if j == 1: a.plot(d, old[:, j], color="0.55", lw=0.9, ls="--", label="first specification")
