@@ -314,7 +314,7 @@ python scripts/time_regime_analysis.py
 python scripts/encoder_comparison_stats.py
 ```
 
-The second one also needs a file with the Fama–French factors (see the paths below).
+The first one runs in a fresh copy of this repository. The second one also needs the monthly Fama–French five factors, in a file whose location is set by `FF5` at the top of the script.
 
 **4. New data (needs a WRDS account).** Run the files in `scripts/newdata/` in the order of the table above, then `frozen_oos_2017_2025.py` and `post2016_analysis.py`. Download the FRED-MD and Welch–Goyal files yourself first. This step also needs the packages `sqlalchemy` and `psycopg2`.
 
