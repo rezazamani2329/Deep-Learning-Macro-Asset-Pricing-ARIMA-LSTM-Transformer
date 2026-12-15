@@ -42,3 +42,6 @@ data/external/*
 
 # Large intermediate residual files (regenerate with pricing_metrics.py --save-resid)
 results/pricing_metrics/residuals/
+
+# Stock data placed here by the user (see README)
+datasets/
