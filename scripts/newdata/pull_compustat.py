@@ -1,4 +1,26 @@
-"""Pull Compustat annual fundamentals, the CRSP-Compustat link table and daily FF factors."""
+"""AIM: Download annual accounting data, the link between CRSP and Compustat, and the daily
+  Fama-French factors.
+
+INPUTS
+  - WRDS tables comp.funda, crsp.ccmxpf_linktable and ff.factors_daily
+
+OUTPUTS
+  - raw/comp_funda.parquet, ccm_link.parquet and ff_factors_daily.parquet
+
+PROCESS
+  1. Read the accounting items that the 46 characteristics need.
+  2. Read the link table and the daily factors.
+  3. Save the three tables.
+
+PLACE IN THE PAPER
+  Step 1 of the data rebuild. Uses licensed data (CRSP and Compustat through WRDS). The files it
+  creates stay on the local computer and are not in this repository.
+
+DETAILS
+Pull Compustat annual fundamentals, the CRSP-Compustat link table and daily FF factors.
+
+The main findings are listed at the end of this file.
+"""
 import pandas as pd
 from wrds_conn import engine, RAW
 
@@ -13,3 +35,8 @@ with engine().connect() as c:
     ffd = pd.read_sql("select date, mktrf, smb, hml, rf from ff.factors_daily", c)
 funda.to_parquet(f"{RAW}/comp_funda.parquet"); link.to_parquet(f"{RAW}/ccm_link.parquet"); ffd.to_parquet(f"{RAW}/ff_factors_daily.parquet")
 print(funda.shape, funda.datadate.max(), link.shape, ffd.shape, ffd.date.max())
+
+# ============================================================================
+# FINDINGS AND RESULTS (from the saved results; see the files listed under OUTPUTS)
+# ============================================================================
+# - This script prepares data or files. It has no statistical results of its own.

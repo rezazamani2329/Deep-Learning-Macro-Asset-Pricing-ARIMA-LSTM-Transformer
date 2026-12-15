@@ -1,7 +1,27 @@
-"""Export saved notebook PNG outputs without rerunning model training.
+"""AIM: Save every figure stored in the notebooks as a separate image file.
+
+INPUTS
+  - notebooks/*.ipynb
+
+OUTPUTS
+  - results/notebook_figures/ : PNG files, an index and a list with check sums (this folder is
+    not in the repository)
+
+PROCESS
+  1. Read each notebook and find its stored figures.
+  2. Name each figure after the heading above it and save it.
+  3. Write the index and remove outdated files of earlier runs.
+
+PLACE IN THE PAPER
+  Helper script. It computes no result.
+
+DETAILS
+Export saved notebook PNG outputs without rerunning model training.
 
 Run from any directory: python scripts/export_notebook_figures.py
 Archives saved outputs, including historical variants; it does not regenerate absent figures.
+
+The main findings are listed at the end of this file.
 """
 from pathlib import Path
 import base64
@@ -63,3 +83,8 @@ for old in previous_records:
         if hashlib.sha256(obsolete.read_bytes()).hexdigest() == old['sha256']:
             obsolete.unlink()
 print(f'Exported {len(records)} figures from {len(inventory)} notebooks to {OUT}')
+
+# ============================================================================
+# FINDINGS AND RESULTS (from the saved results; see the files listed under OUTPUTS)
+# ============================================================================
+# - No results. It copies existing figures and runs no model.

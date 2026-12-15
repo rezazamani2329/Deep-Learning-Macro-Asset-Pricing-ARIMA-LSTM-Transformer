@@ -1,4 +1,29 @@
-"""Summary statistics for the encoder comparison (paper 1, Section 5).
+"""AIM: Compare the three encoders and CPZ's published SDF statistically: Sharpe ratios, their
+  differences, and alphas.
+
+INPUTS
+  - Monthly factor returns in results/paper_matched_full_schedule, results/arima_macro_state,
+    results/paper_matched_reduced_schedule and results/tables
+  - Fama-French five factors (a file outside this repository; its path is FF5 below)
+
+OUTPUTS
+  - results/encoder_comparison/sharpe_intervals.csv, sharpe_differences.csv, split_sharpe.csv
+    and ff5_alphas.csv
+
+PROCESS
+  1. Load the monthly returns of all models and keep the test period 1992-2016.
+  2. Block bootstrap: draw blocks of 6, 12 or 24 consecutive months 10,000 times, with the same
+     months for all models.
+  3. Compute 95% intervals for each Sharpe ratio and for each difference between two models. The
+     simultaneous intervals allow for looking at all pairs together.
+  4. Compute Sharpe ratios for training, validation and test.
+  5. Regress each factor on the five Fama-French factors to obtain its alpha.
+
+PLACE IN THE PAPER
+  Main comparison of encoders (tables of Sharpe ratios and of differences).
+
+DETAILS
+Summary statistics for the encoder comparison (paper 1, Section 5).
 
 For the full-schedule GAN with ARIMA, LSTM and Transformer macro states and the authors'
 published SDF (test period 1992-2016):
@@ -8,6 +33,8 @@ published SDF (test period 1992-2016):
   - Fama-French five-factor alphas.
 Also reports the reduced-schedule LSTM / Transformer pair for the training-budget check.
 Outputs: results/encoder_comparison/*.csv
+
+The main findings are listed at the end of this file.
 """
 import itertools
 from pathlib import Path
@@ -118,3 +145,15 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+# ============================================================================
+# FINDINGS AND RESULTS (from the saved results; see the files listed under OUTPUTS)
+# ============================================================================
+# - Test Sharpe ratios with 95% intervals (12-month blocks): ARIMA 0.785 [0.557, 0.957], LSTM
+#   0.760 [0.537, 0.928], Transformer 0.644 [0.423, 0.822], CPZ 0.750 [0.446, 0.974].
+# - ARIMA minus LSTM: 0.025 [-0.120, 0.142]. The two cannot be told apart.
+# - LSTM minus Transformer: 0.116 [0.015, 0.232] for this pair alone, but [-0.024, 0.257] when
+#   all pairs are compared together.
+# - All factors have large alphas against the five Fama-French factors (t-statistics from 8.6 to
+#   10.7 for the fully trained models and CPZ).
+# - Conclusion: a simple ARIMA encoder does as well as the neural encoders.

@@ -1,5 +1,25 @@
-"""Figures for paper 1: ARIMA macro states over time, and cumulative SDF returns.
+"""AIM: Draw the ARIMA states and the cumulative returns for the working-paper version.
+
+INPUTS
+  - results/macro/macro_lstm_input.parquet
+  - Monthly factor returns in results/
+  - NBER recession series (outside the repository)
+
+OUTPUTS
+  - paper/paper1/figures/arima_states.png and cumulative_returns.png
+
+PROCESS
+  1. Build the four ARIMA states and draw them with recessions in gray.
+  2. Scale each factor to 15% volatility per year and draw cumulative log returns for 1992-2016.
+
+PLACE IN THE PAPER
+  Working-paper figures. The journal version redraws the states with paper1_jfec_figures.py.
+
+DETAILS
+Figures for paper 1: ARIMA macro states over time, and cumulative SDF returns.
 Outputs to paper/paper1/figures/.
+
+The main findings are listed at the end of this file.
 """
 import sys
 from pathlib import Path
@@ -61,3 +81,10 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+# ============================================================================
+# FINDINGS AND RESULTS (from the saved results; see the files listed under OUTPUTS)
+# ============================================================================
+# - ARIMA, LSTM and CPZ's factor earn similar cumulative returns at the same risk; the
+#   Transformer earns less.
+# - Most of the gain comes before 2004, in line with the subperiod results.

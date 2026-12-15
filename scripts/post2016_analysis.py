@@ -1,4 +1,25 @@
-"""Full analysis of the post-publication period 2017-2025 for paper 1.
+"""AIM: Explain the weak results after 2016: pricing, alphas, market regimes and the years
+  2020-2021.
+
+INPUTS
+  - results/frozen_oos_2017_2025/factors/ensemble_factors.csv (made by frozen_oos_2017_2025.py)
+  - CPZ's stock data, our rebuilt data for 2017-2025, the Fama-French factors with momentum, and
+    the NBER recession series (outside the repository)
+
+OUTPUTS
+  - results/post2016_analysis/pricing.csv, decile_alphas_post.csv, factor_regressions.csv,
+    regimes.csv and rolling_sharpe.csv
+
+PROCESS
+  1. Compute Sharpe ratios by regime and without 2020-2021, and rolling 60-month Sharpe ratios.
+  2. Regress each factor on the five Fama-French factors and momentum, by period.
+  3. Train the loading networks on 1967-1986 and measure EV and XS-R2 before and after 2016.
+
+PLACE IN THE PAPER
+  Section on the years after the original sample (table of alphas and pricing).
+
+DETAILS
+Full analysis of the post-publication period 2017-2025 for paper 1.
 Uses the ensemble factors of scripts/frozen_oos_2017_2025.py (models never re-estimated).
 
   1. Pricing: explained variation (EV) and cross-sectional R^2 of individual stocks. The loading
@@ -9,6 +30,8 @@ Uses the ensemble factors of scripts/frozen_oos_2017_2025.py (models never re-es
      rolling 60-month Sharpe ratios to 2025.
   4. Sharpe ratios with and without 2020-2021; decile-spread pricing errors after 2016.
 Outputs: results/post2016_analysis/
+
+The main findings are listed at the end of this file.
 """
 import sys
 from pathlib import Path
@@ -117,3 +140,16 @@ if __name__ == "__main__":
     FR = factor_regs(); print(FR[["model", "period", "alpha", "alpha_t", "R2", "Mkt-RF", "SMB", "HML", "RMW", "CMA", "UMD"]].round(2).to_string(index=False))
     if "--no-pricing" not in sys.argv:
         pricing(panel_all())
+
+# ============================================================================
+# FINDINGS AND RESULTS (from the saved results; see the files listed under OUTPUTS)
+# ============================================================================
+# - Alphas disappear: from 0.75% (ARIMA), 0.75% (LSTM) and 0.58% (Transformer) per month in
+#   1992-2016 to 0.14%, 0.10% and 0.13% in 2017-2025 (t-statistics 1.2, 0.8 and 0.9).
+# - The models still explain the variation of returns: EV is 0.081, 0.062 and 0.063, as before
+#   2016.
+# - They no longer explain average returns: XS-R2 falls to about zero (-0.010, -0.006 and
+#   -0.010).
+# - Without 2020-2021 the Sharpe ratios are 0.28, 0.34 and 0.37, above the market (0.20), but
+#   far below 1992-2016.
+# - The stock loadings still work, but the premium for them became much smaller.

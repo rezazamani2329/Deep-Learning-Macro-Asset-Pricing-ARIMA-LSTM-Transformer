@@ -1,4 +1,27 @@
-"""Time variation, regimes and seed dispersion for the three macro-state encoders.
+"""AIM: Test whether the results change over time, in recessions, in volatile markets, and between
+  random seeds.
+
+INPUTS
+  - Monthly factor returns of the three encoders and of CPZ in results/
+  - results/regime_analysis/tables/monthly_regime_labels.csv (made by notebook 10)
+
+OUTPUTS
+  - results/time_regime/ : rolling_sharpe, subperiod_sharpe, regime_sharpe, regime_differences
+    and seed_dispersion
+
+PROCESS
+  1. Load the returns for 1992-2016 and add the regime of each month.
+  2. Compute the Sharpe ratio over the last 60 months, for every month, and draw the figure.
+  3. Compare 1992-2003 with 2004-2016, with bootstrap intervals for the decline.
+  4. Compare the models in recessions, expansions, and months of high and low volatility, with
+     intervals for the differences.
+  5. Summarize the nine seeds of each encoder.
+
+PLACE IN THE PAPER
+  Section on time and regimes (table of regimes and figure of rolling Sharpe ratios).
+
+DETAILS
+Time variation, regimes and seed dispersion for the three macro-state encoders.
 
 Models: full-schedule GAN with ARIMA, LSTM and Transformer macro states (9-seed
 ensembles) and the authors' published SDF. Test period 1992-2016 only.
@@ -11,6 +34,8 @@ Outputs in results/time_regime/:
   seed_dispersion.csv                      test Sharpe across the nine seeds of each encoder
 Regime labels come from results/regime_analysis/tables/monthly_regime_labels.csv
 (NBER USREC; lagged 12-month market volatility, threshold = training-period median).
+
+The main findings are listed at the end of this file.
 """
 import itertools
 from pathlib import Path
@@ -118,3 +143,17 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+# ============================================================================
+# FINDINGS AND RESULTS (from the saved results; see the files listed under OUTPUTS)
+# ============================================================================
+# - All models are weaker after 2003: ARIMA falls from 1.04 to 0.60, LSTM from 1.10 to 0.50,
+#   Transformer from 0.90 to 0.43, CPZ from 1.08 to 0.49.
+# - The decline is statistically clear for the LSTM (0.60 [0.14, 0.95]) and the Transformer
+#   (0.47 [0.07, 0.84]), but not for ARIMA (0.45 [-0.09, 0.80]).
+# - ARIMA is strongest in bad times: 0.91 in recessions, against 0.59 (LSTM), 0.34 (Transformer)
+#   and 0.32 (CPZ).
+# - ARIMA minus Transformer excludes zero in recessions (0.57 [0.13, 0.99]) and in volatile
+#   months (0.26 [0.01, 0.52]).
+# - In calm markets all encoders are equally good.
+# - There are only 26 recession months, so the recession results need care.

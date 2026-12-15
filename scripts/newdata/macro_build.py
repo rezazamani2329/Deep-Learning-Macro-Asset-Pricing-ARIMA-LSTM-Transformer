@@ -1,11 +1,35 @@
-"""Build CPZ's 178 macro series for 1967-2025 and save them in CPZ's format.
+"""AIM: Build the 178 macro series for 1967-2025 in CPZ's format.
+
+INPUTS
+  - The raw series of macro_infer.py, panel_raw.parquet and CPZ's macro data
+
+OUTPUTS
+  - macro_all.parquet, macro_new_2017_2025.npz and macro_build_report.csv
+
+PROCESS
+  1. FRED-MD series: apply the official transformation and a shift of one month.
+  2. Firm medians and Welch-Goyal series: use the transformation that fits CPZ best in
+     1967-2016.
+  3. Replace four series that no longer exist by their closest successor.
+  4. Compare every series with CPZ's and save the new period.
+
+PLACE IN THE PAPER
+  Step 6 of the data rebuild. Used by frozen_oos_2017_2025.py. Uses licensed data (CRSP and
+  Compustat through WRDS). The files it creates stay on the local computer and are not in this
+  repository.
+
+DETAILS
+Build CPZ's 178 macro series for 1967-2025 and save them in CPZ's format.
   - 124 FRED-MD series (current vintage), FRED-MD transformation codes, one-month lag
     (row t holds month t-1 data, as in CPZ).
   - 46 cross-sectional medians of the raw characteristics (all stocks with the
     characteristic), with the transformation that best matches CPZ over 1967-2016.
   - 8 Welch-Goyal predictors with the transformation that best matches CPZ.
 Four FRED-MD series were discontinued and are replaced by their closest successor:
-  AMBSL -> BOGMBASE, MZMSL -> M2SL, VXOCLSx -> VIXCLSx, 'S&P: indust' -> 'S&P 500'."""
+  AMBSL -> BOGMBASE, MZMSL -> M2SL, VXOCLSx -> VIXCLSx, 'S&P: indust' -> 'S&P 500'.
+
+The main findings are listed at the end of this file.
+"""
 import numpy as np, pandas as pd
 from macro_infer import raw_series, transform
 NEW = "/Users/reza/Desktop/mfe-term_3/deep_learning1/project /datasets_new"
@@ -63,3 +87,11 @@ if __name__ == "__main__":
     dates = np.array([f"{m.month}/1/{m.year % 100:02d}" for m in o.index])
     np.savez_compressed(f"{NEW}/macro_new_2017_2025.npz", date=dates, variable=np.array(var), data=o.values)
     print("saved", o.shape)
+
+# ============================================================================
+# FINDINGS AND RESULTS (from the saved results; see the files listed under OUTPUTS)
+# ============================================================================
+# - After linking (frozen_oos_2017_2025.py), the median correlation with CPZ's series over
+#   1967-2016 is 0.998, and ten of the 178 series are below 0.9.
+# - The weakest are some firm medians and two series that had to be replaced. FRED-MD values are
+#   today's revised values, not those published at the time.

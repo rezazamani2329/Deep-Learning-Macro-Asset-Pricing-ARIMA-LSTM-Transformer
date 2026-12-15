@@ -1,6 +1,30 @@
-"""Main-text tables of the Journal of Financial Econometrics version of paper 1.
+"""AIM: Write the main-text tables of the paper, and one table of its online appendix, from the
+  result files.
+
+INPUTS
+  - CSV files in results/
+  - The stock files, for the table of sample sizes (outside the repository)
+
+OUTPUTS
+  - paper/paper1_jfec/tables/*.tex
+
+PROCESS
+  1. Read the result files.
+  2. Format the numbers and intervals in the same way everywhere.
+  3. Write one LaTeX file per table: replication, encoders, differences, the two ARIMA
+     specifications, spreads, regimes, new period, alphas, and sample sizes.
+
+PLACE IN THE PAPER
+  All main-text tables. Every number is read from the result files; none is typed by hand except
+  the values published by CPZ.
+
+DETAILS
+Main-text tables of the Journal of Financial Econometrics version of paper 1.
 Every number is read from the result files; nothing is typed by hand except the values published by CPZ.
-Writes paper/paper1_jfec/tables/*.tex"""
+Writes paper/paper1_jfec/tables/*.tex
+
+The main findings are listed at the end of this file.
+"""
 from pathlib import Path
 import numpy as np, pandas as pd
 
@@ -159,3 +183,11 @@ for p, l, per, path in [("train", "Training", "1967--1986", "datasets/char/Char_
     rows.append(amp(l, [per, str(len(n)), f"{n.sum():,}", f"{n.min():,}", f"{n.max():,}", f"{n.mean():,.0f}"])); print(p, len(n), n.sum(), n.min(), n.max(), n.mean())
 table("app_sample", "Sample sizes", "llrrrrr", [r"Period & Dates & Months & Stock-months & Min.\ stocks & Max.\ stocks & Mean stocks\\\midrule"] + rows,
       "Stocks enter a month only if the return and all 46 characteristics are available. The first three rows are the data released by CPZ; the last row is our rebuild. The macroeconomic data contain 178 series in every month.", pos="!htbp")
+
+# ============================================================================
+# FINDINGS AND RESULTS (from the saved results; see the files listed under OUTPUTS)
+# ============================================================================
+# - This script computes no new result; it copies saved results into tables.
+# - The table of specifications compares the first ARIMA version (AIC only) with the main
+#   version (AIC without redundant terms). The main conclusions are the same for both.
+# - Run it again after any change in results/ so that the paper and the results agree.

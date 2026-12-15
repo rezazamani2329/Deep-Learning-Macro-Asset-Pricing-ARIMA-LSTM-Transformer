@@ -1,4 +1,31 @@
-"""Explained variation (EV), cross-sectional R^2 (XS-R^2) and pricing errors for saved SDF factors.
+"""AIM: Measure how well each SDF explains the returns of individual stocks, not only its Sharpe
+  ratio.
+
+INPUTS
+  - CPZ's stock data (option --datasets)
+  - Monthly factor returns of all models in results/
+
+OUTPUTS
+  - results/pricing_metrics/pricing_metrics.csv and decile_alphas.csv
+  - with --save-resid: the pricing errors of each stock, which pricing_bootstrap.py needs
+    (large, not in the repository)
+
+PROCESS
+  1. For each model, train a small network that predicts return x SDF factor from the 46
+     characteristics. This gives the loading (beta) of each stock in each month. It is trained
+     on 1967-1986 and stopped on 1987-1991.
+  2. In each month, project the returns on the loadings. The part that is not explained is the
+     pricing error.
+  3. EV: share of the variation of returns that is explained.
+  4. XS-R2: share of the differences in average returns between stocks that is explained.
+  5. Build portfolios that buy the top 10% and sell the bottom 10% of stocks by a
+     characteristic, and test whether the SDF explains their average return (alpha).
+
+PLACE IN THE PAPER
+  Table of pricing measures (EV and cross-sectional R2) and the table of characteristic spreads.
+
+DETAILS
+Explained variation (EV), cross-sectional R^2 (XS-R^2) and pricing errors for saved SDF factors.
 
 Follows the evaluation logic of Chen, Pelger and Zhu: for each SDF factor F, conditional loadings
 beta_{t,i} is proportional to E_t[R_{t+1,i} F_{t+1}] and is estimated, as in the authors' code
@@ -17,6 +44,8 @@ the intercept (alpha) of a time-series regression of the spread on F within the 
 
 Usage: python scripts/pricing_metrics.py [--datasets PATH] [--quick]
 Outputs: results/pricing_metrics/{pricing_metrics.csv, decile_alphas.csv}
+
+The main findings are listed at the end of this file.
 """
 import argparse
 from pathlib import Path
@@ -209,3 +238,15 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+# ============================================================================
+# FINDINGS AND RESULTS (from the saved results; see the files listed under OUTPUTS)
+# ============================================================================
+# - The neural benchmark FFN has the highest EV in the test period (0.113). Among the fully
+#   trained GANs the order is ARIMA (0.091), CPZ (0.082), LSTM (0.078), Transformer (0.063).
+# - The linear models explain little (LS 0.028, EN 0.017).
+# - Only the ARIMA version explains the momentum spread: its alpha is -0.3% per month (t =
+#   -0.5), against -1.3% to -2.4% for the others.
+# - No model explains the size and unexplained-volume spreads.
+# - These values depend on the random start of the loading network. The paper therefore uses
+#   averages over several networks (pricing_bootstrap.py).

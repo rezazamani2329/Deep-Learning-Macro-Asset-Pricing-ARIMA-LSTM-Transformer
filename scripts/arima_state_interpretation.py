@@ -1,6 +1,30 @@
-"""Interpret the four ARIMA macro states: which macroeconomic groups each principal
+"""AIM: Find out what the four ARIMA macro states mean in economic terms.
+
+INPUTS
+  - results/macro/macro_lstm_input.parquet (178 standardized macro series)
+
+OUTPUTS
+  - results/arima_macro_state/tables/factor_interpretation.csv (share of each group of series in
+    each state)
+  - results/arima_macro_state/tables/factor_top_loadings.csv (the eight most important series
+    per state)
+
+PROCESS
+  1. Put each of the 178 series into one of eleven groups (labor market, housing, interest rates
+     and so on).
+  2. Compute the first four principal components on 1967-1986.
+  3. Square the loadings, which sum to one, and add them up by group.
+  4. Compute how much of the total variation each component explains.
+
+PLACE IN THE PAPER
+  The paper's discussion of the ARIMA states and two tables of the online appendix.
+
+DETAILS
+Interpret the four ARIMA macro states: which macroeconomic groups each principal
 component loads on (training-period loadings), and variance explained.
 Output: results/arima_macro_state/tables/factor_interpretation.csv, factor_top_loadings.csv
+
+The main findings are listed at the end of this file.
 """
 import sys
 from pathlib import Path
@@ -57,3 +81,14 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+# ============================================================================
+# FINDINGS AND RESULTS (from the saved results; see the files listed under OUTPUTS)
+# ============================================================================
+# - State 1 is real activity: labor market 36%, output and income 29%, housing 16%. It explains
+#   13.6% of the variation.
+# - State 2 is almost only aggregate firm characteristics (91%). It explains 7.8%.
+# - State 3 is valuation and credit: interest rates and spreads 44%, stock market 15%,
+#   Welch-Goyal predictors 15%. It explains 7.4%.
+# - State 4 is a mixture led by aggregate firm characteristics (30%). It explains 4.5%.
+# - Unlike the states of an LSTM or a Transformer, these states can be named.

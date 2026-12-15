@@ -1,4 +1,24 @@
-"""Characteristics from CRSP monthly data, following Chen-Pelger-Zhu Table A.VII.
+"""AIM: Build the characteristics that need only monthly stock data: past returns, size, turnover,
+  market beta, distance from the 12-month high, and dividend yield.
+
+INPUTS
+  - raw/crsp_msf_legacy.parquet, crsp_msf_v2.parquet and ff_factors_monthly.parquet
+
+OUTPUTS
+  - raw/chars_monthly.parquet
+
+PROCESS
+  1. Join the older file (to 2024) and the new one (2025).
+  2. Give every stock one row per calendar month.
+  3. Compute each characteristic with data up to the end of the previous month.
+  4. Save one row per stock and month.
+
+PLACE IN THE PAPER
+  Step 3 of the data rebuild. Uses licensed data (CRSP and Compustat through WRDS). The files it
+  creates stay on the local computer and are not in this repository.
+
+DETAILS
+Characteristics from CRSP monthly data, following Chen-Pelger-Zhu Table A.VII.
 Timing (verified against CPZ's released data): the row dated month t holds the
 return of month t and characteristics known at the end of month t-1.
   ST_REV  return of t-1          r2_1    return of t-2
@@ -8,6 +28,8 @@ return of month t and characteristics known at the end of month t-1.
   MktBeta 60-month (min 24) regression slope on the market, ending t-1
   Rel2High split-adjusted price at t-1 / its maximum month-end value over t-12..t-1
   D2P     dividends per share July(y-1)..June(y) / market cap June(y), updated each July
+
+The main findings are listed at the end of this file.
 """
 import numpy as np, pandas as pd
 from wrds_conn import RAW
@@ -100,3 +122,9 @@ def build():
 
 if __name__ == "__main__":
     build()
+
+# ============================================================================
+# FINDINGS AND RESULTS (from the saved results; see the files listed under OUTPUTS)
+# ============================================================================
+# - Across all 46 characteristics, 40 have a rank correlation with CPZ's values of at least
+#   0.99; the other six have 0.90 to 0.97 (checked with validate.py).

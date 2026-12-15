@@ -1,4 +1,25 @@
-"""Paired block bootstrap for pricing metrics (EV, XS-R2, weighted XS-R2), test period.
+"""AIM: Give confidence intervals for the pricing measures of pricing_metrics.py and for the
+  differences between models.
+
+INPUTS
+  - results/pricing_metrics/residuals/*.npz, written by pricing_metrics.py --save-resid (not in
+    the repository)
+
+OUTPUTS
+  - results/pricing_metrics/pricing_bootstrap.csv (values) and pricing_bootstrap_differences.csv
+    (differences)
+
+PROCESS
+  1. Load the pricing errors of each model for several loading networks.
+  2. Draw blocks of 12 months 2,000 times, with the same months for all models.
+  3. Recompute EV, XS-R2 and weighted XS-R2 for each draw and average over the loading networks.
+  4. Save the intervals for each model and for each pair of models.
+
+PLACE IN THE PAPER
+  Pricing rows in the tables of encoders and of differences.
+
+DETAILS
+Paired block bootstrap for pricing metrics (EV, XS-R2, weighted XS-R2), test period.
 
 Reads the test-period residuals written by
     python scripts/pricing_metrics.py --save-resid --beta-seed S --only "..."
@@ -11,6 +32,8 @@ seed-to-seed range is reported separately.
 
 Output: results/pricing_metrics/pricing_bootstrap.csv (levels) and
         results/pricing_metrics/pricing_bootstrap_differences.csv (pairwise differences).
+
+The main findings are listed at the end of this file.
 """
 import argparse
 import itertools
@@ -113,3 +136,16 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+# ============================================================================
+# FINDINGS AND RESULTS (from the saved results; see the files listed under OUTPUTS)
+# ============================================================================
+# - EV with 95% intervals: ARIMA 0.085 [0.066, 0.105], LSTM 0.069 [0.053, 0.085], Transformer
+#   0.062 [0.047, 0.076]; CPZ 0.077 and FFN 0.112.
+# - The advantage of ARIMA in EV is statistically clear: 0.017 [0.012, 0.021] over the LSTM and
+#   0.024 [0.016, 0.030] over the Transformer.
+# - XS-R2 is small for all encoders (ARIMA 0.041, LSTM and Transformer 0.034), and its
+#   differences are not clear.
+# - Weighted XS-R2: ARIMA 0.236, LSTM 0.210, Transformer 0.206.
+# - The intervals hold the trained networks fixed. They do not include the uncertainty from
+#   training again.

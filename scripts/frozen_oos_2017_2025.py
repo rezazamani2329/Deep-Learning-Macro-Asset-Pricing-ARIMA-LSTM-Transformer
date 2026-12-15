@@ -1,4 +1,30 @@
-"""Post-publication test: the trained ARIMA, LSTM and Transformer GANs (9 seeds each),
+"""AIM: Apply the trained models, without any change, to 2017-2025, years that did not exist when
+  the models were designed.
+
+INPUTS
+  - The 27 trained networks in results/arima_macro_state and results/paper_matched_full_schedule
+  - CPZ's stock and macro data for 1967-2016
+  - Our rebuilt data for 2017-2025 from scripts/newdata (not in the repository)
+
+OUTPUTS
+  - results/frozen_oos_2017_2025/tables/ : Sharpe ratios, intervals and the link between our
+    macro series and CPZ's
+  - results/frozen_oos_2017_2025/factors/ : the monthly factor returns
+  - with CHECK=stocks or CHECK=macro: the same for the checks on rebuilt data
+
+PROCESS
+  1. Bring our 178 macro series to CPZ's units with a regression over 1967-2016, and standardize
+     them with the training-period numbers.
+  2. Load the stock data of all four periods.
+  3. Load each trained network and compute the stock weights. Nothing is estimated again.
+  4. Average the nine networks of each encoder and compute monthly returns.
+  5. Compute Sharpe ratios by period and bootstrap intervals for 2017-2025.
+
+PLACE IN THE PAPER
+  Section on the years after the original sample.
+
+DETAILS
+Post-publication test: the trained ARIMA, LSTM and Transformer GANs (9 seeds each),
 unchanged, applied to 2017-2025.
 
 Inputs
@@ -10,6 +36,8 @@ No parameter is re-estimated: GAN weights, PCA loadings, ARIMA parameters and th
 standardization all come from 1967-1986 (and 1987-1991 for checkpoint selection).
 The Transformer's sinusoidal position encoding is extended from 600 to 708 months
 by the same formula. The 1992-2016 results are recomputed as a check.
+
+The main findings are listed at the end of this file.
 """
 import os, sys
 from pathlib import Path
@@ -141,3 +169,17 @@ diffs = pd.DataFrame(diffs); diffs.to_csv(OUT / "tables" / "post_intervals.csv",
 summ = members.groupby(["model", "split"]).sharpe.agg(["mean", "std"]).round(3)
 summ.to_csv(OUT / "tables" / "member_summary.csv")
 print(tab.to_string(index=False)); print(diffs.to_string(index=False)); print(summ.to_string())
+
+# ============================================================================
+# FINDINGS AND RESULTS (from the saved results; see the files listed under OUTPUTS)
+# ============================================================================
+# - The performance largely disappears. Sharpe ratios in 2017-2025: ARIMA 0.117, LSTM 0.140,
+#   Transformer 0.205; the market has 0.232.
+# - All three intervals include zero (for example ARIMA [-0.219, 0.407]), so we cannot say that
+#   the factors still earn a premium.
+# - The models worked in 2017-2019 (0.34, 0.50 and 0.80), lost money in 2020-2021 and recovered
+#   partly in 2022-2025 (about 0.25 to 0.28).
+# - The new data are not the reason: on our rebuilt stock data the models reach 0.82, 0.79 and
+#   0.71 in 1992-2016, slightly more than on CPZ's data.
+# - The order of the encoders is reversed compared with 1992-2016, but none of the differences
+#   is statistically clear.

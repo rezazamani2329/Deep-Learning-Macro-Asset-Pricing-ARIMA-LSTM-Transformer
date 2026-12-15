@@ -1,9 +1,33 @@
-"""Assemble the stock panel in Chen-Pelger-Zhu's format.
+"""AIM: Join all characteristics, rank them, and save the stock data in CPZ's format.
+
+INPUTS
+  - raw/chars_monthly.parquet, chars_annual.parquet and chars_daily/
+
+OUTPUTS
+  - Char_train.npz, Char_valid.npz, Char_test.npz and Char_new_2017_2025.npz
+  - panel_raw.parquet and panel_ranked.parquet
+
+PROCESS
+  1. Join the three tables by stock and month.
+  2. Keep stocks with a return and all 46 characteristics.
+  3. Rank each characteristic within the month, from -0.5 to 0.5.
+  4. Save the four periods.
+
+PLACE IN THE PAPER
+  Step 5 of the data rebuild. The last file is the stock input of frozen_oos_2017_2025.py. Uses
+  licensed data (CRSP and Compustat through WRDS). The files it creates stay on the local
+  computer and are not in this repository.
+
+DETAILS
+Assemble the stock panel in Chen-Pelger-Zhu's format.
 Universe: stocks with a return in month t and all 46 characteristics available.
 Each characteristic is rank-normalized within the month to [-0.5, 0.5] with
 ordinal ranks, ties broken by PERMNO (this reproduces CPZ's released values).
 Output: Char_<name>.npz with date (YYYYMMDD), variable (ret + 46), data (T, N, 47),
-missing entries = -99.99, and a long-format parquet with raw values."""
+missing entries = -99.99, and a long-format parquet with raw values.
+
+The main findings are listed at the end of this file.
+"""
 import glob, sys
 import numpy as np, pandas as pd
 from wrds_conn import RAW
@@ -59,3 +83,9 @@ if __name__ == "__main__":
     to_npz(q, "1987-01", "1991-12", "valid")
     to_npz(q, "1992-01", "2016-12", "test")
     to_npz(q, "2017-01", "2025-12", "new_2017_2025")
+
+# ============================================================================
+# FINDINGS AND RESULTS (from the saved results; see the files listed under OUTPUTS)
+# ============================================================================
+# - The new period 2017-2025 has 222,667 stock-months in 108 months, about 2,062 stocks per
+#   month.

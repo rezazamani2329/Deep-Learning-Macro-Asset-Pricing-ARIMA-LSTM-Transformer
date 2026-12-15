@@ -1,4 +1,25 @@
-"""Builds ssrn.tex (working-paper layout) from main.tex and online_appendix.tex, so the text and numbers are identical."""
+"""AIM: Create the SSRN version of the paper from the journal version, so that text and numbers are
+  identical.
+
+INPUTS
+  - paper/paper1_jfec/main.tex, online_appendix.tex and tables/
+
+OUTPUTS
+  - paper/paper1_jfec/ssrn.tex
+
+PROCESS
+  1. Take the abstract and the text of the journal version.
+  2. Move each table and figure next to the paragraph that mentions it.
+  3. Add the appendix and write the file.
+
+PLACE IN THE PAPER
+  SSRN version of the paper.
+
+DETAILS
+Builds ssrn.tex (working-paper layout) from main.tex and online_appendix.tex, so the text and numbers are identical.
+
+The main findings are listed at the end of this file.
+"""
 import re
 from pathlib import Path
 H = Path(__file__).parent; s = (H / "main.tex").read_text(); ap = (H / "online_appendix.tex").read_text()
@@ -51,3 +72,8 @@ appx = grab("\\appendix\n", "\\clearpage\n\\bibliographystyle", ap)
 \clearpage
 \appendix\setcounter{table}{0}\setcounter{figure}{0}\renewcommand{\theHtable}{A.\arabic{table}}\renewcommand{\theHfigure}{A.\arabic{figure}}
 """ + appx + "\n\\end{document}\n")
+
+# ============================================================================
+# FINDINGS AND RESULTS (from the saved results; see the files listed under OUTPUTS)
+# ============================================================================
+# - This script edits text only and computes no result.

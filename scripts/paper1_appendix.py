@@ -1,10 +1,28 @@
-"""Appendix tables (LaTeX) and figures for paper 1, generated from the result files.
+"""AIM: Write the tables and figures of the appendix from the result files.
+
+INPUTS
+  - CSV files in results/ (run the analysis scripts first)
+  - CPZ's stock data, for the sample sizes (outside the repository)
+
+OUTPUTS
+  - paper/paper1/tables/app_*.tex and paper/paper1/figures/app_*.png
+
+PROCESS
+  1. Run ten small functions one after the other. Each one writes one or two tables or figures.
+
+PLACE IN THE PAPER
+  Online appendix. No number is typed by hand.
+
+DETAILS
+Appendix tables (LaTeX) and figures for paper 1, generated from the result files.
 
 Run after the analysis scripts (pricing_bootstrap, encoder_comparison_stats,
 time_regime_analysis, arima_state_interpretation). Writes
   paper/paper1/tables/app_*.tex
   paper/paper1/figures/app_*.png
 so that no appendix number is typed by hand.
+
+The main findings are listed at the end of this file.
 """
 import sys
 from pathlib import Path
@@ -253,3 +271,12 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+# ============================================================================
+# FINDINGS AND RESULTS (from the saved results; see the files listed under OUTPUTS)
+# ============================================================================
+# - The adversary's 32 ARIMA states also have simple orders: nine are (0,0,1), eight (1,0,2),
+#   and none needs more than two lags of each kind.
+# - Other block lengths (6 and 24 months) lead to similar intervals.
+# - The table of single seeds shows that the nine-network average beats the average single
+#   network for every encoder.

@@ -1,6 +1,30 @@
-"""Recover CRSP PERMNOs for the stocks in Chen-Pelger-Zhu's data by matching
+"""AIM: Find out which company each stock in CPZ's anonymous data is.
+
+INPUTS
+  - CPZ's stock data
+  - raw/crsp_msf_legacy.parquet and ff_factors_monthly.parquet
+
+OUTPUTS
+  - raw/cpz_permno_map.parquet (month, CPZ column, CRSP number) and cpz_rf_inferred.csv
+
+PROCESS
+  1. In each month, compare CPZ's excess returns with CRSP returns to six decimals.
+  2. Keep matches that belong to only one stock.
+  3. A CPZ column is the same stock over time, so take the CRSP number found most often for it.
+  4. Check the complete return series of each match.
+
+PLACE IN THE PAPER
+  Step 2 of the data rebuild. It makes it possible to compare our characteristics with CPZ's,
+  stock by stock. Uses licensed data (CRSP and Compustat through WRDS). The files it creates
+  stay on the local computer and are not in this repository.
+
+DETAILS
+Recover CRSP PERMNOs for the stocks in Chen-Pelger-Zhu's data by matching
 their excess return in each month to CRSP (ret - rf) of the same month.
-Output: one row per (date, cpz column) with the matched permno (or NaN)."""
+Output: one row per (date, cpz column) with the matched permno (or NaN).
+
+The main findings are listed at the end of this file.
+"""
 import numpy as np, pandas as pd
 from wrds_conn import RAW
 
@@ -70,3 +94,8 @@ res = res.rename(columns={"permno_col": "permno"})
 res.to_parquet(f"{RAW}/cpz_permno_map.parquet")
 print("unique permnos:", res.permno.nunique(),
       "| duplicate permno within month:", res.dropna().duplicated(["date", "permno"]).sum())
+
+# ============================================================================
+# FINDINGS AND RESULTS (from the saved results; see the files listed under OUTPUTS)
+# ============================================================================
+# - 99.3% of CPZ's stock-months were matched to a CRSP number (PERMNO).

@@ -1,4 +1,26 @@
-"""Wait for the active Code 08 kernel, then execute Codes 09/10 and save exports."""
+"""AIM: Run notebooks 08 (full schedule), 09 (full schedule) and 10 one after the other without
+  supervision.
+
+INPUTS
+  - The three notebooks
+  - results/paper_matched_full_schedule/pipeline_status.json
+
+OUTPUTS
+  - The executed notebooks, Python and HTML copies, and a log of the run
+
+PROCESS
+  1. Wait until the running notebook 08 has finished.
+  2. Run notebooks 09 and 10.
+  3. Save their conclusions and copies, and record the status.
+
+PLACE IN THE PAPER
+  Helper script. It computes no result.
+
+DETAILS
+Wait for the active Code 08 kernel, then execute Codes 09/10 and save exports.
+
+The main findings are listed at the end of this file.
+"""
 from pathlib import Path
 import json,sys,time,traceback
 import nbformat
@@ -69,3 +91,10 @@ except BaseException as exc:
     status('failed',error=str(exc),traceback=traceback.format_exc())
     with LOG.open('a') as f:f.write(traceback.format_exc())
     raise
+
+# ============================================================================
+# FINDINGS AND RESULTS (from the saved results; see the files listed under OUTPUTS)
+# ============================================================================
+# - No results. The saved notebook 08_full_schedule_comparison was interrupted and
+#   09_full_schedule_oos was not run, so this chain was not completed in the saved copies. The
+#   completed training results are in results/paper_matched_full_schedule/.

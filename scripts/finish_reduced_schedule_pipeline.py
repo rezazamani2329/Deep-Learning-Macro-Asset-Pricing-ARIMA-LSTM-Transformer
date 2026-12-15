@@ -1,4 +1,26 @@
-"""Wait for the active Code 08 kernel, then execute Codes 09/10 and save exports."""
+"""AIM: Run notebooks 08 (reduced schedule), 09 (reduced schedule) and 10 one after the other
+  without supervision.
+
+INPUTS
+  - The three notebooks
+  - results/paper_matched_reduced_schedule/pipeline_status.json
+
+OUTPUTS
+  - The executed notebooks, Python and HTML copies, and a log of the run
+
+PROCESS
+  1. Wait until the running notebook 08 has finished.
+  2. Run notebooks 09 and 10.
+  3. Save their conclusions and copies, and record the status.
+
+PLACE IN THE PAPER
+  Helper script. It computes no result.
+
+DETAILS
+Wait for the active Code 08 kernel, then execute Codes 09/10 and save exports.
+
+The main findings are listed at the end of this file.
+"""
 from pathlib import Path
 import json,sys,time,traceback
 import nbformat
@@ -71,3 +93,8 @@ except BaseException as exc:
     status('failed',error=str(exc),traceback=traceback.format_exc())
     with LOG.open('a') as f:f.write(traceback.format_exc())
     raise
+
+# ============================================================================
+# FINDINGS AND RESULTS (from the saved results; see the files listed under OUTPUTS)
+# ============================================================================
+# - No results of its own. The results are in the three notebooks it runs.

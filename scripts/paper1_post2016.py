@@ -1,5 +1,28 @@
-"""Figure and table for the post-publication test (2017-2025) in paper 1.
-Reads results/frozen_oos_2017_2025 (scripts/frozen_oos_2017_2025.py)."""
+"""AIM: Write the tables and figures about 2017-2025 for the working-paper version.
+
+INPUTS
+  - results/frozen_oos_2017_2025, its stock-data check, and results/post2016_analysis
+  - Fama-French factors (outside the repository)
+
+OUTPUTS
+  - paper/paper1/tables/post2016.tex and post2016_side.tex
+  - paper/paper1/figures/post2016_cumulative.png and post2016_rolling.png
+
+PROCESS
+  1. Draw cumulative returns from 1992 to 2025.
+  2. Write the table of Sharpe ratios and intervals.
+  3. Write the table that puts both periods side by side.
+  4. Draw the rolling Sharpe ratios to 2025.
+
+PLACE IN THE PAPER
+  Section on the years after the original sample (working-paper version).
+
+DETAILS
+Figure and table for the post-publication test (2017-2025) in paper 1.
+Reads results/frozen_oos_2017_2025 (scripts/frozen_oos_2017_2025.py).
+
+The main findings are listed at the end of this file.
+"""
 from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
@@ -102,3 +125,10 @@ ax.set_ylabel("Rolling 60-month\nmonthly Sharpe ratio")
 ax.legend(frameon=False, ncol=4, fontsize=8, loc="lower center", bbox_to_anchor=(0.5, 1.0)); ax.spines[["top", "right"]].set_visible(False)
 fig.tight_layout(); fig.savefig(FIG / "post2016_rolling.png", dpi=200); plt.close(fig)
 print("\n".join(L))
+
+# ============================================================================
+# FINDINGS AND RESULTS (from the saved results; see the files listed under OUTPUTS)
+# ============================================================================
+# - The figures show the break clearly: steady gains until about 2019, a loss in 2020-2021, and
+#   a partial recovery.
+# - The numbers are those of frozen_oos_2017_2025.py and post2016_analysis.py.

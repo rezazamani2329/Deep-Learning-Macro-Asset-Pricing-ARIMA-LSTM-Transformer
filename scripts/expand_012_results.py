@@ -1,5 +1,25 @@
-"""Render executed Code 012 outputs as ordinary notebook cells, without output scrolling.
+"""AIM: Show the saved outputs of notebook 012 as normal text and pictures, so that they can be
+  read on GitHub without scrolling.
+
+INPUTS
+  - notebooks/012_bootstrap_sharpe_uncertainty.ipynb
+
+OUTPUTS
+  - The same notebook, with each output copied into a text cell below its code
+
+PROCESS
+  1. Remove the copies made by an earlier run.
+  2. Turn each output (figure, table or text) into a text cell.
+  3. Hide the original output and save the notebook.
+
+PLACE IN THE PAPER
+  Helper script. It computes no result.
+
+DETAILS
+Render executed Code 012 outputs as ordinary notebook cells, without output scrolling.
 Run after reexecuting Code 012 to refresh its inline result blocks.
+
+The main findings are listed at the end of this file.
 """
 from pathlib import Path
 import json
@@ -48,3 +68,8 @@ def main():
 
 if __name__ == '__main__':
     main()
+
+# ============================================================================
+# FINDINGS AND RESULTS (from the saved results; see the files listed under OUTPUTS)
+# ============================================================================
+# - No results. It only changes how notebook 012 is displayed.

@@ -1,5 +1,31 @@
-"""Figures of the Journal of Financial Econometrics version that differ from the working paper.
-arima_states.png uses the main ARIMA specification (spec='arima') and shows the first one for state 2."""
+"""AIM: Draw the figures of the paper that show the main ARIMA specification.
+
+INPUTS
+  - results/macro/macro_lstm_input.parquet
+  - results/arima_macro_state/models/arima_seed_42.pt
+  - results/time_regime/rolling_sharpe.csv
+  - NBER recession series (outside the repository)
+
+OUTPUTS
+  - paper/paper1_jfec/figures/arima_states.png, rolling_sharpe.png and app_scree.png
+
+PROCESS
+  1. Build the four ARIMA states for both specifications.
+  2. Check that they equal the states stored in the trained network.
+  3. Draw the states with recessions in gray.
+  4. Draw the rolling Sharpe ratios.
+  5. Draw the share of macro variation explained by each principal component.
+
+PLACE IN THE PAPER
+  Figure of the ARIMA states and figure of the rolling Sharpe ratios; one figure of the online
+  appendix.
+
+DETAILS
+Figures of the Journal of Financial Econometrics version that differ from the working paper.
+arima_states.png uses the main ARIMA specification (spec='arima') and shows the first one for state 2.
+
+The main findings are listed at the end of this file.
+"""
 import sys
 from pathlib import Path
 import matplotlib; matplotlib.use("Agg")
@@ -42,3 +68,10 @@ fig.tight_layout(); fig.savefig(OUT / "rolling_sharpe.png", dpi=200); plt.close(
 z = X[:240] - X[:240].mean(0); v = np.linalg.svd(z, compute_uv=False) ** 2; v = v / v.sum(); k = np.arange(1, 33); print("cum 4, 32:", v[:4].sum(), v[:32].sum())
 fig, a = plt.subplots(figsize=(7, 3.4)); a.bar(k, v[:32], color=C["ARIMA"]); a.plot(k, v[:32].cumsum(), color="0.25"); a.axvline(4.5, color="k", lw=.7, ls=":")
 a.set_xlabel("Principal component"); a.set_ylabel("Share of variance"); a.spines[["top", "right"]].set_visible(False); fig.tight_layout(); fig.savefig(OUT / "app_scree.png", dpi=200)
+
+# ============================================================================
+# FINDINGS AND RESULTS (from the saved results; see the files listed under OUTPUTS)
+# ============================================================================
+# - The two ARIMA specifications differ only in state 2; the other three states are the same.
+# - State 1 (real activity) moves with recessions.
+# - The first four components explain about a third of the variation of the 178 macro series.

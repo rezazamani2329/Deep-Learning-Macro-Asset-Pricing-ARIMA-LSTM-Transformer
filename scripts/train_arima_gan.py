@@ -1,4 +1,33 @@
-"""Train the CPZ GAN with an ARIMA (dynamic factor) macro state, full schedule.
+"""AIM: Train the GAN of Chen, Pelger and Zhu (CPZ) with an ARIMA macro encoder. This is the new
+  model of the paper.
+
+INPUTS
+  - datasets/char/Char_train.npz, Char_valid.npz, Char_test.npz (CPZ's stock data)
+  - results/macro/macro_lstm_input.parquet (178 standardized macro series, notebook 05)
+  - src/models/transformer_gan_paper.py and src/models/arima_state.py
+
+OUTPUTS
+  - results/arima_macro_state/ : nine trained networks, factor returns, tables and the selected
+    ARIMA orders
+  - with --spec arma: results/arima_unscreened_macro_state/ (first specification)
+
+PROCESS
+  1. Read the options and fix all settings (the authors' schedule and nine seeds).
+  2. Load the stock data and the macro data.
+  3. Build the ARIMA states: summarize the 178 series by principal components, fit one ARIMA
+     model to each on 1967-1986, and use its one-month-ahead forecast as the state (4 states for
+     the SDF, 32 for the adversary).
+  4. Check that changing data after month 300 does not change earlier states.
+  5. Train nine networks (seeds 42-50) in three stages and choose checkpoints on the validation
+     period.
+  6. Average the stock weights of the nine networks and compute Sharpe ratios.
+
+PLACE IN THE PAPER
+  Main result (the ARIMA column of the encoder comparison). The LSTM and Transformer versions
+  are trained in notebooks/08_full_schedule_comparison.ipynb with the same settings.
+
+DETAILS
+Train the CPZ GAN with an ARIMA (dynamic factor) macro state, full schedule.
 
 Identical to the full-schedule LSTM/Transformer run (notebook 08) except that both
 macro encoders are replaced by fixed ARIMA states (src/models/arima_state.py):
@@ -8,6 +37,8 @@ validation, nine seeds and raw-weight ensemble.
 Usage (from the repository root, with the project virtual environment):
     python scripts/train_arima_gan.py            # full run, 9 seeds
     python scripts/train_arima_gan.py --smoke    # 2/1/2 epochs, 1 seed, scratch dir
+
+The main findings are listed at the end of this file.
 """
 import argparse
 import json
@@ -114,3 +145,15 @@ pd.DataFrame({"date": DATES, "split": LABELS, "gan_arima": ensemble}).to_csv(
     EXPERIMENT / "factors" / "arima_ensemble.csv", index=False)
 print("Ensemble monthly SR:", {s: round(float(tgp.stats(ensemble[a:b])["monthly_sharpe"]), 3) for s, (a, b) in tgp.SPLITS.items()})
 print(f"Finished in {(time.monotonic() - started) / 60:.1f} minutes.")
+
+# ============================================================================
+# FINDINGS AND RESULTS (from the saved results; see the files listed under OUTPUTS)
+# ============================================================================
+# - Monthly Sharpe ratio of the nine-network average: 2.032 (training), 1.397 (validation),
+#   0.785 (test).
+# - Test Sharpe ratio of single networks: mean 0.537, from 0.447 to 0.632.
+# - Selected orders of the four SDF states: (1,0,1), (1,0,0), (1,0,2), (1,0,1). Very simple
+#   models are enough.
+# - With full training the LSTM has 0.760 and the Transformer 0.644 in the test period. ARIMA
+#   has the lowest training and the highest test value, so it overfits least.
+# - The difference from the LSTM (0.025) is not statistically significant.

@@ -1,4 +1,25 @@
-"""Builds online_appendix.tex from the appendix of the working-paper version, so that both stay in step."""
+"""AIM: Create the online appendix from the appendix of the working paper, so that both versions
+  stay the same.
+
+INPUTS
+  - paper/paper1/main.tex
+
+OUTPUTS
+  - paper/paper1_jfec/online_appendix.tex
+
+PROCESS
+  1. Take the appendix part of the working paper.
+  2. Adjust a few sentences and file paths, and stop if an expected sentence is missing.
+  3. Add the title page and write the file.
+
+PLACE IN THE PAPER
+  Online appendix.
+
+DETAILS
+Builds online_appendix.tex from the appendix of the working-paper version, so that both stay in step.
+
+The main findings are listed at the end of this file.
+"""
 from pathlib import Path
 H = Path(__file__).parent; s = (H / "../paper1/main.tex").read_text()
 a = s.split(r"\section{Data}" + "\nThis appendix", 1)[1].rsplit(r"\end{document}", 1)[0]
@@ -44,3 +65,8 @@ Figure~\ref{fig:cumret} plots the cumulative returns of the SDF factors over the
 \bibliography{../paper1/references}
 \end{document}
 """)
+
+# ============================================================================
+# FINDINGS AND RESULTS (from the saved results; see the files listed under OUTPUTS)
+# ============================================================================
+# - This script edits text only and computes no result.

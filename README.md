@@ -219,7 +219,11 @@ paper/           LaTeX sources and PDFs
 | [`arima_state.py`](src/models/arima_state.py) | **The ARIMA encoder.** Principal components, choice of the ARIMA order, the screen for redundant models, and the one-month-ahead forecasts |
 | [`transformer_gan.py`](src/models/transformer_gan.py), [`transformer_gan_full.py`](src/models/transformer_gan_full.py) | Earlier versions, kept for the record |
 
+More about these files: [`src/models/README.md`](src/models/README.md).
+
 ### Training and evaluation: `scripts/`
+
+Each script starts with its aim, inputs, outputs and process, and ends with its findings.
 
 | File | What it does | Writes to |
 |---|---|---|
@@ -257,7 +261,11 @@ Four helper scripts (`finish_*_pipeline.py`, `expand_012_results.py`, `export_no
 | **`08_full_schedule_comparison`** | **The LSTM and Transformer networks used in the paper** |
 | `08_reduced_schedule_comparison` | The same comparison with much shorter training |
 | `08_transformer_sdf` | First Transformer experiment |
-| `09_*`, `10`, `11`, `012` | Earlier rolling, regime, summary and bootstrap analyses. The paper uses the scripts above instead |
+| `09_*`, `11`, `012` | Earlier rolling, summary and bootstrap analyses. The paper uses the scripts above instead |
+| `10` | Earlier regime analysis. Its recession and volatility labels are used in the paper |
+| [`scripts/`](notebooks/scripts) | Notebook versions of the scripts above, with the code in steps, explanations, and the saved results |
+
+Every notebook starts with its aim, inputs, outputs and process, explains its results as they appear, and ends with "Findings and results". Two saved copies are incomplete: the run in `08_full_schedule_comparison` was interrupted (the results of the completed run are in `results/paper_matched_full_schedule/`), and `09_full_schedule_oos` was never run (use `scripts/time_regime_analysis.py`).
 
 ### Results: `results/`
 

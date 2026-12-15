@@ -1,7 +1,31 @@
-"""Raw (untransformed) monthly macro series: FRED-MD (current vintage), cross-sectional
+"""AIM: Collect the raw macro series and find out how CPZ transformed each of them.
+
+INPUTS
+  - raw/fredmd/ : FRED-MD and Welch-Goyal files, downloaded by the user
+  - panel_raw.parquet (our stock data)
+  - CPZ's macro data
+
+OUTPUTS
+  - macro_raw.parquet and macro_transform_map.csv
+
+PROCESS
+  1. Join the FRED-MD series, 8 Welch-Goyal predictors and the monthly medians of our
+     characteristics.
+  2. For each of CPZ's series, try seven transformations and three time shifts over 1967-2016.
+  3. Keep the one with the highest correlation.
+
+PLACE IN THE PAPER
+  Step 6 of the data rebuild. Uses licensed data (CRSP and Compustat through WRDS). The files it
+  creates stay on the local computer and are not in this repository.
+
+DETAILS
+Raw (untransformed) monthly macro series: FRED-MD (current vintage), cross-sectional
 medians of the 46 raw characteristics, and 8 Welch-Goyal predictors. Then, for each CPZ
 macro variable, find the transformation (FRED-MD tCodes 1-7) and lag that best reproduce
-CPZ's released values over 1967-2016."""
+CPZ's released values over 1967-2016.
+
+The main findings are listed at the end of this file.
+"""
 import numpy as np, pandas as pd
 from wrds_conn import RAW
 NEW = "/Users/reza/Desktop/mfe-term_3/deep_learning1/project /datasets_new"
@@ -58,3 +82,9 @@ if __name__ == "__main__":
     out.to_csv(f"{NEW}/macro_transform_map.csv", index=False)
     pd.set_option("display.width", 200); pd.set_option("display.max_rows", 300)
     print(out.round(3).to_string())
+
+# ============================================================================
+# FINDINGS AND RESULTS (from the saved results; see the files listed under OUTPUTS)
+# ============================================================================
+# - CPZ's macro data for month t contain FRED-MD values of month t-1. macro_build.py uses the
+#   same shift.
