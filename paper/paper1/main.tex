@@ -124,7 +124,7 @@ GAN (LSTM) & 2.93 & 2.68 & 1.29 & 1.43 & 0.76 & 0.75\\\bottomrule
 \par\smallskip\parbox{0.85\linewidth}{\footnotesize GAN is the nine-seed ensemble with the LSTM encoder and the authors' full training schedule. ``Paper'' is from CPZ.}
 \end{table}
 
-The FFN is the one model that beats the paper, and the reason is mechanical. Its portfolio, built from return forecasts, is 40--50\% net long, correlates $+0.27$ with the market, and earns an average of 6.3\% in January against 1.4\% in other months. It therefore carries market and small-stock exposure that the other, roughly market-neutral SDFs do not, and its Sharpe ratio is not directly comparable.
+The FFN is the one model that beats the paper, and the reason is mechanical. Its portfolio, built from return forecasts, is on average 23\% net long over the test period, correlates $+0.27$ with the market, and earns an average of 6.3\% in January against 1.4\% in other months. It therefore carries market and small-stock exposure that the other, roughly market-neutral SDFs do not, and its Sharpe ratio is not directly comparable.
 
 Sharpe ratios measure the SDF as a portfolio, but the central claim of CPZ is about pricing. Table~\ref{tab:pricing} reports explained variation and cross-sectional $R^2$ for individual stocks in the test period. Our GAN and the authors' released factor price individual stocks similarly, with EV of 0.069 and 0.077 and weighted XS-$R^2$ of 0.21 for both, and both price individual stocks much better than the linear SDFs. The reproduction therefore matches the original on both portfolio performance and pricing.
 
